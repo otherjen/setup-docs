@@ -868,7 +868,7 @@
         <li><strong>Claude Code on Windows</strong> with the same global <code>CLAUDE.md</code> and 14 memory @-imports as the Mac.</li>
         <li><strong>All 9 main personas routing</strong> by name — Aokbab, Rin, Din, Apo, Lom, Fai, Chonlada, Tawan, Thara — plus the project-scoped Ayla 🌺.</li>
         <li><strong>Two-way sync</strong> over GitHub: edits on either machine flow to the other within ~15 minutes via the auto-pull task.</li>
-        <li><strong>Project category folders</strong> at <code>C:\Code\Witzenschaftler</code>, <code>C:\Code\YZ</code>, <code>C:\Code\GC-Hub</code> — each with the correct category <code>CLAUDE.md</code> so the right default team activates inside.</li>
+        <li><strong>Project category folders</strong> for <em>Witzenschaftler</em>, <em>YZ</em>, <em>GC-Hub</em> under your chosen Code root (default <code>C:\Code</code>, settable to any drive via the <code>CLAUDE_CODE_ROOT</code> env var — see Phase 5). Each has the correct category <code>CLAUDE.md</code> so the right default team activates inside.</li>
         <li><strong>Two scheduled tasks</strong> — daily 3 AM <code>CLAUDE.md</code> backup and a 15-minute auto-pull across all repos.</li>
         <li><strong>A <code>New-Project</code> PowerShell function</strong> in <code>$PROFILE</code>, so <code>New-Project -Category YZ -Name foo</code> spins up a folder + private GitHub repo in one command.</li>
         <li><strong>A pre-commit hook</strong> that runs <code>gitleaks</code> on every commit, blocking secrets before they reach GitHub.</li>
@@ -1396,7 +1396,7 @@ Test-Path 'C:\Code\Witzenschaftler\thailen\CLAUDE.md'</code></pre>
 
       <h3>Phase 5 verification</h3>
       <ul class="checklist">
-        <li>Three folders exist under <code>C:\Code\</code>.</li>
+        <li>Three category folders exist under your Code root (<code>C:\Code</code> by default, or wherever <code>CLAUDE_CODE_ROOT</code> points).</li>
         <li>Each has the correct category <code>CLAUDE.md</code> installed from the template.</li>
         <li>A Claude Code session inside YZ names Aokbab/Rin as default.</li>
         <li>A session inside Witzenschaftler names Thara as default.</li>
@@ -1881,7 +1881,7 @@ Select-String -Path "$HOME\.claude\CLAUDE.md" -Pattern 'sync test from windows'<
 
       <h3>Folders &amp; project bootstrap</h3>
       <ul class="checklist">
-        <li><code>C:\Code\Witzenschaftler</code>, <code>C:\Code\YZ</code>, <code>C:\Code\GC-Hub</code> all exist with their category <code>CLAUDE.md</code> installed.</li>
+        <li><em>Witzenschaftler</em>, <em>YZ</em>, <em>GC-Hub</em> category folders all exist under your Code root (<code>C:\Code</code> default, or <code>$env:CLAUDE_CODE_ROOT</code>) with their category <code>CLAUDE.md</code> installed.</li>
         <li>Claude Code session inside YZ names Aokbab/Rin as default; inside Witzenschaftler "Thara"; inside GC-Hub "Watinwanich/Din".</li>
         <li><code>thailen/</code> cloned under <code>Witzenschaftler/</code> — Ayla activation confirmed inside it.</li>
         <li><code>Get-Command New-Project</code> finds the function loaded from <code>$PROFILE</code>.</li>

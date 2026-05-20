@@ -1,25 +1,35 @@
 # Windows bootstrap — read this first if you're starting fresh
 
-> **The chicken-and-egg fix.** The full Windows setup guide lives in this same
-> folder at `09-windows-complete-setup.html` — but you can't read it from
-> the clone before you've cloned the clone. This file is the minimal markdown
-> subset of Phases 1–3 that bootstraps you to the point where you can open the
-> full HTML guide locally. It renders natively on github.com, so you can read
-> it on the fresh PC without installing anything yet.
+> **The fresh-Windows-install fix.** The full setup guide is published as a
+> public GitHub Pages site. Open it in any browser on the new PC — no clone
+> needed, no GitHub login needed, no tools installed yet. The page renders
+> with the full thailight styling identical to the local HTML.
 
-**Three ways to read the full guide, ranked by portability:**
+## 👉 Bookmark this URL on Windows
 
-1. **The PDF (best — works anywhere, offline, no auth):**
+**https://otherjen.github.io/setup-docs/09-windows-complete-setup.html**
+
+Or the landing page with all three formats (HTML / MD / PDF):
+**https://otherjen.github.io/setup-docs/**
+
+Public mirror, no auth required. Source of truth is the private
+`otherjen/claude-config` repo; the mirror is re-pushed on guide updates.
+
+---
+
+## Alternative entry points (if you don't want the Pages URL)
+
+1. **PDF (offline, no internet needed once downloaded):**
    [`09-windows-complete-setup.pdf`](./09-windows-complete-setup.pdf) — full
    thailight-styled PDF, ~5MB. Click "Download raw file" in GitHub's UI, save
    to phone / USB stick / email attachment / Dropbox before going to the
-   Windows PC. Self-contained, opens in any PDF viewer offline.
+   Windows PC.
 
-2. **The HTML (best after Phase 3):** once you've cloned the repo locally on
-   Windows, open `$HOME\.claude\docs\migration-2026-04\09-windows-complete-setup.html`
+2. **Local HTML (best after Phase 3):** once you've cloned the repo locally,
+   open `$HOME\.claude\docs\migration-2026-04\09-windows-complete-setup.html`
    with `start ""` from PowerShell or by double-clicking in Explorer.
 
-3. **The bookmark URL (this file — fine for Phases 1-3):**
+3. **This markdown file rendered on GitHub (private repo, requires login):**
    https://github.com/otherjen/claude-config/blob/main/docs/migration-2026-04/00-bootstrap-windows.md
 
 Once Phase 3 below completes, you'll open the full HTML guide locally and

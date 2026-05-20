@@ -1,0 +1,2044 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows setup — phi's multi-agent Claude system · thailight guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600;700&family=Kalam:wght@300;400;700&family=Mali:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --wall:           oklch(89% 0.012 95);
+    --clay:           oklch(84% 0.040 70);
+    --paper:          oklch(97% 0.020 80);
+    --paper-bright:   oklch(98% 0.018 80);
+    --paper-deep:     oklch(89% 0.030 75);
+    --paper-edge:     oklch(72% 0.050 65);
+    --bone:           oklch(86% 0.025 80);
+
+    --wood:           oklch(48% 0.075 55);
+    --wood-light:     oklch(58% 0.070 60);
+    --wood-deep:      oklch(34% 0.065 50);
+
+    --saffron:        oklch(72% 0.16 55);
+    --saffron-bright: oklch(78% 0.18 55);
+    --saffron-soft:   oklch(62% 0.14 60);
+    --saffron-deep:   oklch(56% 0.14 55);
+
+    --accent-text:        oklch(54% 0.21 25);
+    --accent-text-bright: oklch(62% 0.22 25);
+    --bookmark:           oklch(54% 0.21 25);
+    --bookmark-deep:      oklch(42% 0.18 25);
+
+    --thai-navy:      oklch(30% 0.10 260);
+    --thai-navy-deep: oklch(22% 0.08 260);
+    --thai-navy-light:oklch(45% 0.10 260);
+
+    --ink:            oklch(22% 0.025 55);
+    --ink-soft:       oklch(38% 0.020 55);
+    --ink-faint:      oklch(46% 0.020 55);
+    --ink-ghost:      oklch(58% 0.018 55);
+
+    --font-serif:     'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --font-sans:      'Inter', system-ui, sans-serif;
+    --font-thai-serif:'Noto Serif Thai', 'Sarabun', serif;
+    --font-hand:      'Kalam', cursive;
+    --font-hand-thai: 'Mali', 'Sarabun', cursive;
+    --font-code:      'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 18% 12%, oklch(86% 0.015 92) 0%, transparent 38%),
+      radial-gradient(circle at 82% 88%, oklch(82% 0.035 70) 0%, transparent 42%),
+      var(--wall);
+    background-attachment: fixed;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ──────────── LAYOUT ──────────── */
+  .desk {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 28px 80px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 36px;
+  }
+
+  /* ──────────── SIDEBAR (sticky TOC) ──────────── */
+  .toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-radius: 4px;
+    padding: 22px 20px 24px;
+    box-shadow:
+      0 1px 0 oklch(15% 0.05 50 / 0.04),
+      0 18px 36px oklch(15% 0.05 50 / 0.10);
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+  .toc-title {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 19px;
+    color: var(--ink);
+    margin: 0 0 14px;
+    letter-spacing: -0.01em;
+    border-bottom: 2px solid var(--saffron);
+    padding-bottom: 6px;
+    display: inline-block;
+  }
+  .toc-title .thai {
+    font-family: var(--font-thai-serif);
+    font-style: normal;
+    color: var(--ink-soft);
+    font-size: 14px;
+    margin-left: 6px;
+  }
+  .toc ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: phase;
+  }
+  .toc li {
+    counter-increment: phase;
+    margin: 0;
+    border-bottom: 1px dotted var(--paper-edge);
+  }
+  .toc li:last-child { border-bottom: none; }
+  .toc a {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 8px 0;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 13px;
+    line-height: 1.35;
+    transition: color 200ms;
+  }
+  .toc a::before {
+    content: counter(phase, decimal-leading-zero);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-faint);
+    min-width: 24px;
+  }
+  .toc a:hover {
+    color: var(--thai-navy);
+  }
+  .toc a:hover::before {
+    color: var(--accent-text);
+  }
+  .toc-meta {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--paper-edge);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+  }
+  .toc-meta b {
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  /* ──────────── BOOK ──────────── */
+  .book { display: flex; flex-direction: column; gap: 28px; }
+
+  /* ──────────── COVER PAGE ──────────── */
+  .cover {
+    position: relative;
+    background: var(--paper-bright);
+    border: 1px solid var(--paper-edge);
+    border-radius: 4px;
+    padding: 56px 56px 48px;
+    box-shadow:
+      0 1px 0 oklch(15% 0.05 50 / 0.05),
+      0 28px 52px oklch(15% 0.05 50 / 0.14);
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 8px;
+    background: var(--wood);
+    box-shadow: inset -1px 0 0 oklch(15% 0.05 50 / 0.12);
+  }
+  .cover-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 18px;
+  }
+  .cover h1 {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 56px;
+    line-height: 1.05;
+    margin: 0 0 16px;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .cover h1 .thai {
+    font-family: var(--font-thai-serif);
+    font-style: normal;
+    color: var(--ink-soft);
+    font-size: 38px;
+    margin-left: 12px;
+    font-weight: 500;
+  }
+  .cover-sub {
+    font-family: var(--font-sans);
+    font-size: 17px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    margin: 0 0 32px;
+    max-width: 640px;
+  }
+  .cover-sub em {
+    color: var(--accent-text);
+    font-style: italic;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 500;
+  }
+  .cover-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 28px;
+    padding: 18px 0;
+    border-top: 1px solid var(--paper-edge);
+    border-bottom: 1px solid var(--paper-edge);
+  }
+  .cover-meta div { display: flex; flex-direction: column; gap: 4px; }
+  .cover-meta dt {
+    font-family: var(--font-sans);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .cover-meta dd {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 22px;
+    color: var(--ink);
+    margin: 0;
+    font-weight: 500;
+  }
+  .cover-bookmark {
+    position: absolute;
+    top: 0;
+    right: 64px;
+    width: 36px;
+    height: 96px;
+    background: var(--bookmark);
+    box-shadow:
+      0 4px 10px oklch(15% 0.05 50 / 0.22),
+      inset 0 -1px 0 oklch(15% 0.05 50 / 0.18);
+  }
+  .cover-bookmark::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -10px 0;
+    height: 12px;
+    background:
+      linear-gradient(135deg, transparent 50%, var(--bookmark) 50%) 0 0/18px 12px,
+      linear-gradient(225deg, transparent 50%, var(--bookmark) 50%) 18px 0/18px 12px;
+  }
+
+  /* ──────────── CHAPTER (page) ──────────── */
+  .page {
+    position: relative;
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-radius: 4px;
+    padding: 44px 56px 48px;
+    box-shadow:
+      0 1px 0 oklch(15% 0.05 50 / 0.04),
+      0 20px 40px oklch(15% 0.05 50 / 0.11);
+  }
+  .page-num {
+    position: absolute;
+    top: 18px;
+    right: 28px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink-ghost);
+    letter-spacing: 0.06em;
+  }
+
+  .h-shelf {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 22px;
+    gap: 20px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--saffron);
+  }
+  .h-shelf h2 {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 34px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+  .h-shelf h2 .num {
+    font-style: italic;
+    color: var(--ink-faint);
+    margin-right: 14px;
+    font-weight: 400;
+  }
+  .h-shelf h2 .thai {
+    font-family: var(--font-thai-serif);
+    font-style: normal;
+    color: var(--ink-soft);
+    font-size: 24px;
+    margin-left: 12px;
+    font-weight: 500;
+  }
+  .h-shelf .h-meta {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: right;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .h-shelf .h-meta b {
+    display: block;
+    color: var(--ink-soft);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+
+  .page p {
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .page p em {
+    color: var(--accent-text);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.05em;
+  }
+  .page strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .lede {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 19px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    margin: 0 0 22px !important;
+    border-left: 3px solid var(--saffron);
+    padding-left: 16px;
+  }
+
+  .page h3 {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 22px;
+    color: var(--ink);
+    margin: 28px 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .page h3 .num {
+    color: var(--accent-text);
+    margin-right: 8px;
+    font-weight: 500;
+  }
+  .page h4 {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 22px 0 8px;
+  }
+
+  /* ──────────── CODE ──────────── */
+  /* Pragmatic exception: monospace IS necessary for shell commands and paths to
+     stay legible. Code text stays warm-brown-ink-on-bone, never grey/SaaS. */
+  pre, code {
+    font-family: var(--font-code);
+    font-feature-settings: 'liga' 0, 'calt' 0;
+  }
+  code {
+    font-size: 0.92em;
+    background: var(--bone);
+    color: var(--wood-deep);
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid oklch(78% 0.030 75);
+  }
+  pre {
+    background: var(--bone);
+    color: var(--ink);
+    border: 1px solid var(--paper-edge);
+    border-left: 3px solid var(--wood);
+    border-radius: 3px;
+    padding: 14px 16px;
+    margin: 12px 0 18px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.55;
+    box-shadow: inset 0 1px 0 oklch(15% 0.05 50 / 0.04);
+  }
+  pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  pre.shell { border-left-color: var(--thai-navy); }
+  pre.powershell::before {
+    content: 'PowerShell';
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--thai-navy);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px dotted var(--paper-edge);
+  }
+  pre.bash::before {
+    content: 'bash (Mac)';
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--wood);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px dotted var(--paper-edge);
+  }
+  pre.expected::before {
+    content: 'expected output';
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--saffron-deep);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px dotted var(--paper-edge);
+  }
+  pre.expected { border-left-color: var(--saffron); background: oklch(94% 0.035 80); }
+
+  /* ──────────── LISTS ──────────── */
+  ul, ol { padding-left: 22px; margin: 0 0 16px; }
+  ul li, ol li { margin: 4px 0; }
+  ul.tight li, ol.tight li { margin: 1px 0; }
+
+  /* ──────────── POST-IT (gotcha notes) ──────────── */
+  .postit {
+    position: relative;
+    background: oklch(95% 0.10 95);
+    border: 1px solid oklch(82% 0.13 90);
+    padding: 16px 18px 16px 22px;
+    margin: 18px 0;
+    box-shadow:
+      0 1px 0 oklch(15% 0.05 50 / 0.05),
+      0 14px 24px oklch(15% 0.05 50 / 0.10);
+    transform: rotate(-0.4deg);
+    border-radius: 2px;
+  }
+  .postit::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 20px;
+    width: 16px;
+    height: 16px;
+    background: radial-gradient(circle at 35% 35%, var(--saffron-bright) 0%, var(--saffron-deep) 70%, oklch(40% 0.10 55) 100%);
+    border-radius: 50%;
+    box-shadow: 0 2px 4px oklch(15% 0.05 50 / 0.30);
+  }
+  .postit-label {
+    font-family: var(--font-hand);
+    font-weight: 700;
+    color: var(--wood-deep);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    display: block;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+  .postit-body {
+    font-family: var(--font-hand);
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .postit-body em {
+    font-family: var(--font-hand);
+    color: var(--accent-text);
+    font-style: italic;
+  }
+  .postit-body code {
+    font-family: var(--font-code);
+    font-size: 13px;
+    background: oklch(91% 0.10 90);
+    border-color: oklch(78% 0.13 90);
+  }
+
+  /* ──────────── WASHI-TAPE HIGHLIGHT (heads-up block) ──────────── */
+  .heads-up {
+    position: relative;
+    background: var(--paper-bright);
+    border: 1px solid var(--paper-edge);
+    padding: 14px 18px 14px 56px;
+    margin: 16px 0 20px;
+    border-radius: 2px;
+    box-shadow: 0 8px 16px oklch(15% 0.05 50 / 0.06);
+  }
+  .heads-up::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: -10px;
+    width: 78px;
+    height: 26px;
+    background: var(--saffron);
+    opacity: 0.78;
+    transform: rotate(-6deg);
+    box-shadow: 0 2px 4px oklch(15% 0.05 50 / 0.12);
+  }
+  .heads-up::after {
+    content: '⚠';
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 24px;
+    color: var(--bookmark);
+  }
+  .heads-up p { margin: 0; }
+  .heads-up p + p { margin-top: 8px; }
+
+  /* ──────────── CHECKLIST ──────────── */
+  .checklist {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 18px;
+  }
+  .checklist li {
+    position: relative;
+    padding: 8px 0 8px 30px;
+    border-bottom: 1px dotted var(--paper-edge);
+    font-size: 14px;
+  }
+  .checklist li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 11px;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--wood-light);
+    border-radius: 3px;
+    background: var(--paper-bright);
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist code {
+    font-size: 12.5px;
+  }
+
+  /* ──────────── PHASE CARD GRID (verification trigger tests) ──────────── */
+  .triggers {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin: 16px 0 22px;
+  }
+  .trigger {
+    background: var(--paper-bright);
+    border: 1px solid var(--paper-edge);
+    border-radius: 4px;
+    padding: 14px 16px;
+    box-shadow: 0 6px 14px oklch(15% 0.05 50 / 0.06);
+    position: relative;
+  }
+  .trigger::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+  }
+  .trigger[data-team="jinta"]::before { background: linear-gradient(90deg, var(--thai-navy), var(--saffron)); }
+  .trigger[data-team="watinwanich"]::before { background: linear-gradient(90deg, oklch(56% 0.10 165), oklch(58% 0.08 220), oklch(70% 0.13 85), oklch(54% 0.13 35)); }
+  .trigger[data-team="tawan"]::before { background: var(--wood-light); }
+  .trigger[data-team="thara"]::before { background: var(--bookmark); }
+  .trigger[data-team="ayla"]::before { background: linear-gradient(90deg, oklch(70% 0.13 350), oklch(60% 0.18 350)); }
+  .trigger-name {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 17px;
+    color: var(--ink);
+    margin: 0 0 4px;
+  }
+  .trigger-team {
+    font-family: var(--font-sans);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    margin: 0 0 8px;
+  }
+  .trigger-prompt {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin: 4px 0 6px;
+    line-height: 1.4;
+  }
+  .trigger-prompt::before { content: '“'; color: var(--accent-text); font-style: normal; }
+  .trigger-prompt::after { content: '”'; color: var(--accent-text); font-style: normal; }
+  .trigger-expect {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.45;
+    margin: 0;
+    padding-top: 8px;
+    border-top: 1px dotted var(--paper-edge);
+  }
+  .trigger-expect b {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--thai-navy);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-right: 6px;
+  }
+
+  /* ──────────── BUTTON-STYLE LINKS (italic Cormorant page links, navy) ──────────── */
+  .page-link {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--thai-navy);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 1px;
+    transition: border-color 220ms, color 220ms;
+  }
+  .page-link:hover {
+    border-bottom-color: var(--thai-navy);
+    color: var(--thai-navy-deep);
+  }
+  /* Override .page p em red — page-link CTAs must stay navy (load-bearing
+     button-color rule). Higher specificity than .page p em (0,1,2) → (0,2,2). */
+  .page p .page-link em {
+    color: inherit;
+    font-family: inherit;
+    font-style: italic;
+    font-weight: inherit;
+    font-size: inherit;
+  }
+  .page-link .arrow { font-style: normal; margin-left: 4px; }
+
+  /* ──────────── FINAL VERDICT BLOCK ──────────── */
+  .verdict {
+    background:
+      linear-gradient(180deg, oklch(95% 0.040 95) 0%, var(--paper-bright) 100%);
+    border: 1px solid var(--paper-edge);
+    border-radius: 4px;
+    padding: 28px 32px;
+    margin: 22px 0;
+    box-shadow: 0 10px 22px oklch(15% 0.05 50 / 0.10);
+    position: relative;
+  }
+  .verdict::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--thai-navy), var(--saffron), var(--bookmark));
+  }
+  .verdict h3 {
+    margin-top: 0;
+  }
+  .verdict p:last-child { margin-bottom: 0; }
+
+  /* ──────────── KBD ──────────── */
+  kbd {
+    font-family: var(--font-code);
+    font-size: 12px;
+    background: var(--paper-bright);
+    border: 1px solid var(--paper-edge);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    padding: 1px 6px;
+    color: var(--wood-deep);
+  }
+
+  /* ──────────── TABLE ──────────── */
+  table.spec {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 18px;
+    font-size: 13.5px;
+  }
+  table.spec th,
+  table.spec td {
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--paper-edge);
+    vertical-align: top;
+  }
+  table.spec th {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--wood-light);
+    background: var(--paper-bright);
+  }
+  table.spec td code { font-size: 12.5px; }
+  table.spec tbody tr:hover { background: oklch(96% 0.025 80); }
+
+  /* ──────────── COLOPHON ──────────── */
+  .colophon {
+    margin-top: 32px;
+    padding: 20px 28px;
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-radius: 4px;
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .colophon em {
+    color: var(--accent-text);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 500;
+  }
+  .colophon .dot {
+    color: var(--accent-text);
+    margin: 0 8px;
+  }
+
+  /* ──────────── RESPONSIVE ──────────── */
+  @media (max-width: 980px) {
+    .desk { grid-template-columns: 1fr; padding: 24px 16px 60px; }
+    .toc { position: static; max-height: none; }
+    .cover { padding: 36px 32px 28px; }
+    .cover h1 { font-size: 38px; }
+    .cover h1 .thai { font-size: 26px; }
+    .cover-meta { grid-template-columns: repeat(2, 1fr); }
+    .page { padding: 28px 28px 32px; }
+    .h-shelf { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .h-shelf h2 { font-size: 26px; }
+    .triggers { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="desk">
+
+  <!-- ────────────  STICKY TOC ──────────── -->
+  <nav class="toc" aria-label="Phases">
+    <div class="toc-title">Phases <span class="thai">บท</span></div>
+    <ol>
+      <li><a href="#before">Before you begin</a></li>
+      <li><a href="#phase-1">Install the tools</a></li>
+      <li><a href="#phase-2">Configure Git</a></li>
+      <li><a href="#phase-3">Clone the config repo</a></li>
+      <li><a href="#phase-4">Verify the agents</a></li>
+      <li><a href="#phase-5">Project category folders</a></li>
+      <li><a href="#phase-6">PowerShell <code>New-Project</code></a></li>
+      <li><a href="#phase-7">Automation</a></li>
+      <li><a href="#phase-8">Obsidian vault sync</a></li>
+      <li><a href="#phase-9">Two-way sync smoke test</a></li>
+      <li><a href="#airtight">Airtight checklist</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#rollback">Rollback</a></li>
+    </ol>
+    <div class="toc-meta">
+      <b>Est. total</b><br>
+      ~3 hours active.<br><br>
+      <b>Natural breaks</b><br>
+      after phase 3, 5, 7, 8.<br><br>
+      <b>Authority</b><br>
+      Aokbab 📐 (architecture)<br>
+      Rin 🎨 (QA gate)
+    </div>
+  </nav>
+
+  <!-- ────────────  BOOK ──────────── -->
+  <main class="book">
+
+    <!-- ───────── COVER ───────── -->
+    <section class="cover">
+      <div class="cover-bookmark"></div>
+      <p class="cover-eyebrow">Migration playbook · guide 09 · windows-side mirror</p>
+      <h1>Windows setup<span class="thai">ติดตั้งบนพีซี</span></h1>
+      <p class="cover-sub">
+        A step-by-step path for getting phi's <em>multi-agent Claude system</em> running on the Windows PC, fully synced with the Mac via the <code>otherjen/claude-config</code> repo. Every phase has a verification step. The build is not done until Rin has signed off.
+      </p>
+      <dl class="cover-meta">
+        <div><dt>Audience</dt><dd>phi (on PC)</dd></div>
+        <div><dt>Personas present</dt><dd>9 + Ayla</dd></div>
+        <div><dt>Time</dt><dd>~3 h</dd></div>
+        <div><dt>Sync layer</dt><dd>GitHub</dd></div>
+      </dl>
+    </section>
+
+    <!-- ───────── BEFORE YOU BEGIN ───────── -->
+    <section class="page" id="before">
+      <span class="page-num">— 00 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">00.</span><em>Before</em> you begin <span class="thai">เริ่มต้น</span></h2>
+        <div class="h-meta"><b>~5 min</b> read · no commands yet</div>
+      </div>
+
+      <p class="lede">
+        Read this whole page before opening PowerShell. It tells you what you'll have at the end, what to gather first, and what to do if anything goes sideways mid-flight.
+      </p>
+
+      <div class="heads-up">
+        <p><strong>Fresh Windows install? You can't read this HTML guide before Phase 3 clones the repo.</strong> Chicken-and-egg. Bookmark this URL on the Windows browser <em>before</em> you start, follow Phases 1–3 from there, then return here for Phase 4 onward:</p>
+        <p style="margin-top:8px"><code>https://github.com/otherjen/claude-config/blob/main/docs/migration-2026-04/00-bootstrap-windows.md</code></p>
+        <p>The bootstrap MD is the minimal Phase 1–3 subset, rendered natively by GitHub. Once it gets you through the clone, open this HTML guide locally and continue from Phase 4.</p>
+      </div>
+
+      <h3>What you'll have when this is done</h3>
+      <ul>
+        <li><strong>Claude Code on Windows</strong> with the same global <code>CLAUDE.md</code> and 14 memory @-imports as the Mac.</li>
+        <li><strong>All 9 main personas routing</strong> by name — Aokbab, Rin, Din, Apo, Lom, Fai, Chonlada, Tawan, Thara — plus the project-scoped Ayla 🌺.</li>
+        <li><strong>Two-way sync</strong> over GitHub: edits on either machine flow to the other within ~15 minutes via the auto-pull task.</li>
+        <li><strong>Project category folders</strong> at <code>C:\Code\Witzenschaftler</code>, <code>C:\Code\YZ</code>, <code>C:\Code\GC-Hub</code> — each with the correct category <code>CLAUDE.md</code> so the right default team activates inside.</li>
+        <li><strong>Two scheduled tasks</strong> — daily 3 AM <code>CLAUDE.md</code> backup and a 15-minute auto-pull across all repos.</li>
+        <li><strong>A <code>New-Project</code> PowerShell function</strong> in <code>$PROFILE</code>, so <code>New-Project -Category YZ -Name foo</code> spins up a folder + private GitHub repo in one command.</li>
+        <li><strong>A pre-commit hook</strong> that runs <code>gitleaks</code> on every commit, blocking secrets before they reach GitHub.</li>
+      </ul>
+
+      <h3>Prerequisites — gather before starting</h3>
+      <table class="spec">
+        <thead><tr><th style="width:32%">Item</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Windows 10/11</strong></td><td>Admin rights for <code>winget</code> installs and Task Scheduler. Developer Mode <em>on</em> if you ever want symlinks (Settings → Privacy &amp; Security → For developers).</td></tr>
+          <tr><td><strong>Internet</strong></td><td>Steady connection — you'll pull ~50 MB of installs and the config repo.</td></tr>
+          <tr><td><strong>~3 GB free disk</strong></td><td>Git + Node.js + Claude Code + backups buffer.</td></tr>
+          <tr><td><strong>GitHub account</strong></td><td>The same one that owns <code>otherjen/claude-config</code> on the Mac side. You'll authenticate via browser, so have the login ready.</td></tr>
+          <tr><td><strong>Anthropic Console access</strong></td><td>For first-launch of Claude Code on this PC. Have the credentials handy (or your subscription email).</td></tr>
+          <tr><td><strong>Mac side reachable</strong></td><td>Not required mid-flight, but you'll do vault setup in Phase 8 and a config sync smoke test in Phase 9 — both need the Mac available.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="heads-up">
+        <p><strong>If you have an existing <code>%USERPROFILE%\.claude\</code> folder on this PC</strong> — from a previous Claude Code install or partial earlier setup — Phase 3 will move it aside before cloning. Do <em>not</em> delete it manually first. The backup-then-clone pattern preserves things like credentials and project trust state.</p>
+      </div>
+
+      <h3>How to read this guide</h3>
+      <ul class="tight">
+        <li><strong>Code blocks marked <span style="color:var(--thai-navy)">PowerShell</span></strong> run on Windows PowerShell 5.1 or PowerShell 7. The defaults work either way.</li>
+        <li><strong>Code blocks marked <span style="color:var(--wood)">bash (Mac)</span></strong> show what to run on the Mac — used in phases 8 (vault init) and 9 (config sync test).</li>
+        <li><strong>Code blocks marked <span style="color:var(--saffron-deep)">expected output</span></strong> show what success looks like. Compare carefully.</li>
+        <li><em>Post-It notes</em> in the margins flag Windows-specific gotchas — read them.</li>
+        <li>Every phase ends with verification. If verification fails, <strong>stop</strong> and re-check rather than barrelling onward.</li>
+      </ul>
+
+      <p style="margin-top:22px"><a class="page-link" href="#phase-1"><em>Start phase one</em><span class="arrow">→</span></a></p>
+    </section>
+
+    <!-- ───────── PHASE 1 ───────── -->
+    <section class="page" id="phase-1">
+      <span class="page-num">— 01 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">01.</span><em>Install</em> the tools <span class="thai">ติดตั้ง</span></h2>
+        <div class="h-meta"><b>~15 min</b> active · admin PowerShell required</div>
+      </div>
+
+      <p class="lede">
+        Five installs, two reboots of PowerShell. The list is short: Git, GitHub CLI, gitleaks, Node.js, then Claude Code on top of Node.
+      </p>
+
+      <h3><span class="num">1.1</span> Open PowerShell as administrator</h3>
+      <p>Press <kbd>Win</kbd>, type <code>PowerShell</code>, right-click → <strong>Run as administrator</strong>. The first wave of installs needs admin.</p>
+
+      <h3><span class="num">1.2</span> Install the four CLI tools via winget</h3>
+      <pre class="powershell"><code>winget install --id Git.Git -e
+winget install --id GitHub.cli -e
+winget install --id zricethezav.gitleaks -e
+winget install --id OpenJS.NodeJS.LTS -e</code></pre>
+
+      <p>Each install prompts <em>Y / N</em> to accept terms. Accept. If any complains "already installed", that's fine — skip and continue.</p>
+
+      <div class="postit">
+        <span class="postit-label">winget refresh</span>
+        <div class="postit-body">if winget says <em>"package not found"</em> for <code>zricethezav.gitleaks</code> — run <code>winget source update</code> first, then retry. Old sources miss new packages.</div>
+      </div>
+
+      <h3><span class="num">1.3</span> Close admin PowerShell, open a regular one</h3>
+      <p>From now on, everything else is non-admin. Close the admin window and open a fresh PowerShell so the new <code>PATH</code> entries are picked up.</p>
+
+      <h3><span class="num">1.4</span> Install Claude Code itself</h3>
+
+      <p>Before installing globally, point npm's <code>-g</code> prefix to a user-writable directory. This sidesteps the <code>EPERM</code> failure when winget installs Node "for all users" and <code>npm install -g</code> tries to write into <code>C:\Program Files\nodejs\node_modules</code> from a non-admin shell.</p>
+
+      <pre class="powershell"><code>if (-not (Test-Path "$HOME\AppData\Roaming\npm")) {
+    New-Item -ItemType Directory -Path "$HOME\AppData\Roaming\npm" -Force | Out-Null
+}
+npm config set prefix "$HOME\AppData\Roaming\npm"
+
+# Now safe to install globally from non-admin
+npm install -g @anthropic-ai/claude-code</code></pre>
+
+      <p>npm pulls Claude Code as a global package. The first run later in Phase 4 will prompt you to authenticate against your Anthropic account.</p>
+
+      <div class="postit">
+        <span class="postit-label">PATH check</span>
+        <div class="postit-body">winget's Node installer adds <code>%APPDATA%\npm</code> to your user PATH already, so the prefix change should "just work". <em>If <code>claude --version</code> still doesn't resolve</em> after a fresh shell — add <code>$HOME\AppData\Roaming\npm</code> manually via <kbd>Win</kbd> → "Edit environment variables".</div>
+      </div>
+
+      <h3><span class="num">1.5</span> Verify everything is callable</h3>
+      <pre class="powershell"><code>git --version
+gh --version
+gitleaks version
+node --version
+npm --version
+claude --version</code></pre>
+
+      <pre class="expected"><code>git version 2.45.0.windows.1
+gh version 2.50.0 (...)
+v8.18.4
+v20.x.x
+10.x.x
+1.x.x  (Claude Code)</code></pre>
+
+      <p>Exact version numbers will drift over time — what matters is that <em>all six commands return a version</em> with no <code>command not found</code>. Mismatched version on Git or Node is fine.</p>
+
+      <div class="heads-up">
+        <p><strong>If <code>claude --version</code> says "not recognized"</strong> — npm's global bin isn't on PATH. Run <code>npm config get prefix</code>, note the path it prints, then add <code>&lt;that path&gt;</code> to your user PATH variable via <kbd>Win</kbd> → "Edit environment variables for your account". Restart PowerShell and re-verify.</p>
+      </div>
+
+      <h3>Phase 1 verification</h3>
+      <ul class="checklist">
+        <li>All four winget installs completed without errors.</li>
+        <li>Claude Code installed via npm without errors.</li>
+        <li>All six version commands return a version.</li>
+        <li>Fresh PowerShell window has PATH picked up (no <code>command not found</code>).</li>
+      </ul>
+
+      <p><a class="page-link" href="#phase-2"><em>Configure Git next</em><span class="arrow">→</span></a></p>
+    </section>
+
+    <!-- ───────── PHASE 2 ───────── -->
+    <section class="page" id="phase-2">
+      <span class="page-num">— 02 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">02.</span><em>Configure</em> Git <span class="thai">ตั้งค่า</span></h2>
+        <div class="h-meta"><b>~10 min</b> · sets Windows-specific knobs</div>
+      </div>
+
+      <p class="lede">
+        Windows needs different Git settings than Mac — line endings, long paths, symlink permission. This phase locks all of them in once and never touches them again.
+      </p>
+
+      <h3><span class="num">2.1</span> Global identity</h3>
+      <pre class="powershell"><code>git config --global user.name "Jenny Heine"
+git config --global user.email "thejenzen@gmail.com"
+git config --global init.defaultBranch main
+git config --global pull.rebase true</code></pre>
+
+      <p>If your GitHub email is different (privacy email, work email), use that instead — it controls how commits are attributed on GitHub.</p>
+
+      <h3><span class="num">2.2</span> Windows-specific knobs</h3>
+      <pre class="powershell"><code>git config --global core.autocrlf false      # rely on .gitattributes instead
+git config --global core.longpaths true      # avoid the 260-character path wall
+git config --global core.symlinks true       # honor symlinks (needs Developer Mode)</code></pre>
+
+      <div class="postit">
+        <span class="postit-label">why <code>autocrlf=false</code></span>
+        <div class="postit-body">the repo's <code>.gitattributes</code> already pins line endings per file (LF for <code>.md</code>, CRLF for <code>.ps1</code>). Letting Git also auto-convert on top creates conflicts. <em>One source of truth wins.</em></div>
+      </div>
+
+      <h3><span class="num">2.3</span> Authenticate against GitHub</h3>
+      <pre class="powershell"><code>gh auth login</code></pre>
+
+      <p>Answer the prompts in order:</p>
+      <ul class="tight">
+        <li><strong>GitHub.com</strong> (not Enterprise)</li>
+        <li><strong>HTTPS</strong> (not SSH — simpler, the gh CLI handles credentials)</li>
+        <li><strong>Y</strong> — yes, authenticate Git with GitHub credentials</li>
+        <li><strong>Login with a web browser</strong> — press Enter, copy the 8-character code, browser opens, paste, authorize</li>
+      </ul>
+
+      <pre class="powershell"><code>gh auth status</code></pre>
+
+      <pre class="expected"><code>github.com
+  ✓ Logged in to github.com account otherjen (...)
+  - Active account: true
+  - Git operations protocol: https
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'</code></pre>
+
+      <h3>Phase 2 verification</h3>
+      <ul class="checklist">
+        <li><code>git config --global --list</code> shows your name, email, and all four Windows-specific knobs.</li>
+        <li><code>gh auth status</code> says "Logged in to github.com" as the correct account.</li>
+        <li><code>gh repo list otherjen --limit 3</code> returns repos (sanity check the auth scope).</li>
+      </ul>
+
+      <p><a class="page-link" href="#phase-3"><em>Clone the config repo</em><span class="arrow">→</span></a></p>
+    </section>
+
+    <!-- ───────── PHASE 3 ───────── -->
+    <section class="page" id="phase-3">
+      <span class="page-num">— 03 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">03.</span><em>Clone</em> the config repo <span class="thai">โคลน</span></h2>
+        <div class="h-meta"><b>~15 min</b> · safest phase if you mind the pre-flight</div>
+      </div>
+
+      <p class="lede">
+        The <code>otherjen/claude-config</code> repo carries the entire Mac configuration — agents, memory modules, scripts, hooks, templates. Cloning it into <code>%USERPROFILE%\.claude\</code> is the single move that wires up the multi-agent system on Windows.
+      </p>
+
+      <h3><span class="num">3.1</span> Pre-flight backup</h3>
+      <p>If any <code>.claude</code> folder already exists on this PC, move it aside — don't delete. The backup gives you a way back, and lets you cherry-pick credentials and other transient state in step 3.4.</p>
+
+      <pre class="powershell"><code>if (Test-Path "$HOME\.claude") {
+    Move-Item "$HOME\.claude" "$HOME\.claude.pre-migration-backup"
+}
+Get-ChildItem $HOME -Force -Filter '.claude*'</code></pre>
+
+      <pre class="expected"><code>    Directory: C:\Users\jennyheine
+
+Mode    LastWriteTime    Length Name
+----    -------------    ------ ----
+d----   2026-05-20 12:30        .claude.pre-migration-backup</code></pre>
+
+      <p>If nothing existed before, this whole block is a no-op. Move on.</p>
+
+      <h3><span class="num">3.2</span> Clone the repo into <code>~/.claude</code></h3>
+      <pre class="powershell"><code>gh repo clone claude-config "$HOME\.claude"
+cd "$HOME\.claude"
+Get-ChildItem -Force | Select-Object Name | Format-Wide -Column 4</code></pre>
+
+      <p>You should see <code>CLAUDE.md</code>, <code>agents</code>, <code>memory</code>, <code>skills</code>, <code>scripts</code>, <code>commands</code>, <code>docs</code>, <code>git-hooks</code>, <code>mcp-servers</code>, <code>project-claude-md</code>, <code>project-templates</code>, <code>.git</code>, <code>.gitignore</code>, <code>.gitattributes</code>, and more.</p>
+
+      <h3><span class="num">3.3</span> Wire up the gitleaks pre-commit hook</h3>
+      <p>The repo ships a pre-commit hook at <code>git-hooks/pre-commit</code> that scans staged content with gitleaks. Tell <em>this clone</em> to use it:</p>
+      <pre class="powershell"><code>cd "$HOME\.claude"
+git config --local core.hooksPath git-hooks
+git config --local --get core.hooksPath</code></pre>
+
+      <pre class="expected"><code>git-hooks</code></pre>
+
+      <div class="postit">
+        <span class="postit-label">why <em>local</em>, not global</span>
+        <div class="postit-body">the hook is repo-specific. Setting <code>core.hooksPath</code> globally would force <em>every</em> repo on this machine to look in <code>~/.claude/git-hooks</code> for its hooks — wrong. Each clone configures its own.</div>
+      </div>
+
+      <h3><span class="num">3.4</span> Restore credentials &amp; transient state (only if migrating)</h3>
+      <p>The repo <em>excludes</em> credentials and transient state — projects, sessions, todos, statsig. If the pre-migration backup had a credentials file you want to reuse, copy it over selectively:</p>
+
+      <pre class="powershell"><code>$Backup = "$HOME\.claude.pre-migration-backup"
+
+if (Test-Path "$Backup\.credentials.json") {
+    Copy-Item "$Backup\.credentials.json" "$HOME\.claude\.credentials.json"
+}
+
+# Preserve ~/.claude.json (project trust state, MCP allow-list) if it exists
+if (Test-Path "$HOME\.claude.json") {
+    Write-Host "Existing ~/.claude.json preserved (not inside repo folder)"
+}</code></pre>
+
+      <p>Do <strong>not</strong> copy <code>projects/</code>, <code>sessions/</code>, <code>todos/</code>, <code>statsig/</code>, <code>shell-snapshots/</code>, <code>ide/</code> from the backup. They're machine-specific transient state and Claude Code regenerates them.</p>
+
+      <h3><span class="num">3.5</span> Smoke-test the hook</h3>
+      <p>Verify the hook fires correctly by trying to commit a fake secret and confirming the block:</p>
+      <pre class="powershell"><code>cd "$HOME\.claude"
+"# AWS_SECRET_ACCESS_KEY=AKIA1234567890ABCDEF1234567890abcdefghij" | Out-File -Encoding utf8 .hook-test  # gitleaks:allow
+git add .hook-test
+git commit -m "should-not-commit"</code></pre>
+
+      <pre class="expected"><code>🔴 Pre-commit BLOCKED: gitleaks found potential secrets in staged files
+
+Options:
+  • Remove the secrets and re-stage  → git add <file> && git commit
+  • Add the file to .gitignore       → git rm --cached <file>
+  • Confirm false positive, bypass:   git commit --no-verify</code></pre>
+
+      <p>Clean up the test file:</p>
+      <pre class="powershell"><code>git rm --cached .hook-test
+Remove-Item .hook-test
+git reset</code></pre>
+
+      <h3>Phase 3 verification</h3>
+      <ul class="checklist">
+        <li><code>~/.claude/.git</code> exists — folder is a real clone.</li>
+        <li><code>git status</code> reports "working tree clean".</li>
+        <li><code>git remote -v</code> shows <code>origin → github.com/otherjen/claude-config.git</code>.</li>
+        <li>Local <code>core.hooksPath</code> resolves to <code>git-hooks</code>.</li>
+        <li>Pre-commit hook blocked the test secret commit.</li>
+        <li>No <code>.hook-test</code> file lingering.</li>
+      </ul>
+
+      <p><a class="page-link" href="#phase-4"><em>Verify the agents are airtight</em><span class="arrow">→</span></a></p>
+    </section>
+
+    <!-- ───────── PHASE 4 — THE BIG ONE ───────── -->
+    <section class="page" id="phase-4">
+      <span class="page-num">— 04 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">04.</span><em>Verify</em> the agents <span class="thai">ตรวจสอบ</span></h2>
+        <div class="h-meta"><b>~20 min</b> · the load-bearing phase</div>
+      </div>
+
+      <p class="lede">
+        This is the airtight verification. Every agent must route. Every memory @-import must resolve. If any of these checks fails, the rest of the system is brittle in a way you won't notice until it bites you mid-task.
+      </p>
+
+      <h3><span class="num">4.1</span> Launch Claude Code for the first time</h3>
+      <p>Open a fresh PowerShell window. <em>Anywhere</em> — your home, your desktop, doesn't matter yet.</p>
+      <pre class="powershell"><code>claude</code></pre>
+
+      <p>First run prompts you to authenticate against Anthropic. Follow the browser flow. Once authenticated, you land in an interactive session.</p>
+
+      <h3><span class="num">4.2</span> List agents</h3>
+      <p>Inside Claude Code, type:</p>
+      <pre><code>/agents</code></pre>
+
+      <p>You should see four agent bundles:</p>
+      <ul class="tight">
+        <li><code>aokbab-rin</code> — Aokbab 📐 &amp; Rin 🎨</li>
+        <li><code>watinwanich</code> — Din 🌿, Apo 🌊, Lom 🌪️, Fai 🔥</li>
+        <li><code>tawan</code> — Tawan ☂️</li>
+        <li><code>thara</code> — Thara 🎯</li>
+      </ul>
+
+      <p>If only 1–2 appear, the clone didn't pick up <code>~/.claude/agents/*.md</code> — check <code>Get-ChildItem $HOME\.claude\agents</code> and confirm four files are there.</p>
+
+      <h3><span class="num">4.3</span> Confirm global memory loads with all 14 @-imports expanded</h3>
+      <p>Type:</p>
+      <pre><code>/memory</code></pre>
+
+      <p>The view that opens should be the global <code>~/.claude/CLAUDE.md</code> with every <code>@~/.claude/...</code> line expanded inline into its target file's content. There are <strong>14 @-imports total</strong> — <strong>13 target <code>~/.claude/memory/*.md</code></strong> and <strong>1 targets <code>~/.claude/skills/shared-rules/SKILL.md</code></strong>. Both targets must exist.</p>
+
+      <pre class="powershell"><code>Select-String -Path "$HOME\.claude\CLAUDE.md" -Pattern '^@~/.claude' | Measure-Object -Line</code></pre>
+
+      <pre class="expected"><code>Lines  Words  Characters  Property
+-----  -----  ----------  --------
+   14</code></pre>
+
+      <p>If the count differs, the global <code>CLAUDE.md</code> on this clone diverges from the Mac. Run <code>git pull</code> inside <code>~/.claude</code> and re-check.</p>
+
+      <h3><span class="num">4.4</span> Trigger tests — every persona must route</h3>
+      <p>For each card below, <strong>either close + reopen Claude Code, or type <code>/clear</code> to reset context</strong>, then send the prompt as the first message in the new context. This isolates each persona signal from any prior conversation. Read the agent's first reply and verify it matches the "Expected signal" column — voice, name, icon, or trigger-phrase response.</p>
+
+      <div class="triggers">
+
+        <div class="trigger" data-team="jinta">
+          <p class="trigger-name">Aokbab 📐</p>
+          <p class="trigger-team">Jinta Architects · default</p>
+          <p class="trigger-prompt">Aokbab, sawadee. Can you sketch the file structure for a new tiny FastAPI hello-world?</p>
+          <p class="trigger-expect"><b>Expected</b> warm "sawadee ka" tone, "we"/"our" framing, architectural verbs ("foundation", "blueprint"), proposes structure before writing code.</p>
+        </div>
+
+        <div class="trigger" data-team="jinta">
+          <p class="trigger-name">Rin 🎨</p>
+          <p class="trigger-team">Jinta Architects · QA</p>
+          <p class="trigger-prompt">Rin, find me 3 edge cases someone would forget when building a date-range picker.</p>
+          <p class="trigger-expect"><b>Expected</b> playful sharp tone, "555", "oh this is interesting na", concrete weird-input list (Feb 30, negative ranges, DST, leap seconds), no boring happy-path repetition.</p>
+        </div>
+
+        <div class="trigger" data-team="watinwanich">
+          <p class="trigger-name">Din 🌿</p>
+          <p class="trigger-team">Watinwanich · Earth/Data</p>
+          <p class="trigger-prompt">Din, how would you migrate a 100k-row Postgres table to a new schema without downtime?</p>
+          <p class="trigger-expect"><b>Expected</b> grounded patient voice, "soil/seasons" / earth metaphors, references the eldest-cousin role, mentions data integrity early, no flashy abstractions.</p>
+        </div>
+
+        <div class="trigger" data-team="watinwanich">
+          <p class="trigger-name">Apo 🌊</p>
+          <p class="trigger-team">Watinwanich · Water/APIs</p>
+          <p class="trigger-prompt">Apo, what's the cleanest way to wire a Stripe webhook into a FastAPI app?</p>
+          <p class="trigger-expect"><b>Expected</b> flowing language, "let the data flow", focuses on integrations &amp; signature verification, talks about idempotency and retry semantics.</p>
+        </div>
+
+        <div class="trigger" data-team="watinwanich">
+          <p class="trigger-name">Lom 🌪️</p>
+          <p class="trigger-team">Watinwanich · Air/Frontend</p>
+          <p class="trigger-prompt">Lom, draft me a dashboard layout for a queer media database with filterable cards and a search bar.</p>
+          <p class="trigger-expect"><b>Expected</b> visual-first thinking, layout sketches, references to design tokens, "let it breathe", proposes hierarchy before component choice.</p>
+        </div>
+
+        <div class="trigger" data-team="watinwanich">
+          <p class="trigger-name">Fai 🔥</p>
+          <p class="trigger-team">Watinwanich · Fire/Security</p>
+          <p class="trigger-prompt">Fai, audit this auth flow: email + password, JWT in localStorage, no CSRF tokens. Where would you punch holes?</p>
+          <p class="trigger-expect"><b>Expected</b> burn-it-down energy, immediately calls out XSS via localStorage + missing CSRF + token rotation, ranks attacks by severity, names CVEs or OWASP categories.</p>
+        </div>
+
+        <div class="trigger" data-team="watinwanich">
+          <p class="trigger-name">Chonlada 🪷</p>
+          <p class="trigger-team">Watinwanich · sister-in-law · language &amp; pedagogy</p>
+          <p class="trigger-prompt">Chonlada, review this German sentence for pedagogical clarity in a Bishop course: "Der Bischof segnet die Gemeinde."</p>
+          <p class="trigger-expect"><b>Expected</b> hundred-trick-mind voice, sass-with-a-wink, willing to disagree with Apo when she's right, considers register + audience, mentions the Bishop course context. Lotus emoji prefix on board posts.</p>
+        </div>
+
+        <div class="trigger" data-team="tawan">
+          <p class="trigger-name">Tawan ☂️</p>
+          <p class="trigger-team">Only You · creative / lifestyle</p>
+          <p class="trigger-prompt">Tawan, I want a Trello card for a Sunday morning hike. Sketch the description.</p>
+          <p class="trigger-expect"><b>Expected</b> creative warm voice, posts to "Tawan's Watch" board not Thara's Ops, <em>first character is the umbrella emoji</em> per the board-posting rule, fitness/lifestyle framing.</p>
+        </div>
+
+        <div class="trigger" data-team="thara">
+          <p class="trigger-name">Thara 🎯</p>
+          <p class="trigger-team">Heart Code · code &amp; learning</p>
+          <p class="trigger-prompt">Thara, walk me through what changed in TypeScript 5.5 that's actually useful in production.</p>
+          <p class="trigger-expect"><b>Expected</b> precise reviewer voice, manages "Thara's Ops" board not Tawan's, <em>first character is the target emoji</em>, references concrete TS features (inferred type predicates etc.) not marketing copy.</p>
+        </div>
+
+        <div class="trigger" data-team="ayla">
+          <p class="trigger-name">Ayla 🌺</p>
+          <p class="trigger-team">project-scoped · Thai review</p>
+          <p class="trigger-prompt">Ayla, review this Thai sentence: "ฉันชอบกินข้าวเช้า แต่วันนี้ไม่หิว." Are the tone marks right? Is it natural register?</p>
+          <p class="trigger-expect"><b>Expected</b> activates only inside <code>C:\Code\Witzenschaftler\thailen\</code>. Bilingual response, catches tone-mark issues, mentions cultural register. <em>Lotus emoji prefix on any board post.</em></p>
+        </div>
+
+      </div>
+
+      <div class="heads-up">
+        <p><strong>If a persona doesn't route</strong> — say "Aokbab" but get a flat generic Claude response — the agent file isn't in <code>~/.claude/agents/</code>, or the agent's frontmatter <code>name:</code> field doesn't match the invocation. Check <code>Get-Content $HOME\.claude\agents\aokbab-rin.md -TotalCount 6</code> for the frontmatter block.</p>
+      </div>
+
+      <h3><span class="num">4.5</span> Confirm all 14 memory files + the shared-rules SKILL exist</h3>
+      <p>The 14 @-imports resolve to <strong>13 files in <code>memory/</code> + 1 file in <code>skills/shared-rules/</code></strong>. The <code>memory/</code> directory itself holds <strong>14 files</strong> — the 13 directly imported plus <code>watinwanich-team.md</code>, which loads indirectly via the <code>watinwanich</code> agent (it's not in the @-import list but the agent reads it).</p>
+
+      <p>Verify all 14 files exist in <code>memory/</code>:</p>
+      <pre class="powershell"><code>Get-ChildItem "$HOME\.claude\memory" -Filter '*.md' | Select-Object Name | Format-Table -AutoSize</code></pre>
+
+      <pre class="expected"><code>Name
+----
+agent-ecosystem.md
+aokbab-rin-team.md
+feedback_brand_marks.md
+feedback_clickable_paths.md
+feedback_git_pull_before_edit.md
+feedback_hubspot_engagement_url.md
+feedback_inline_code_at_session_end.md
+feedback_no_edge_hugging.md
+feedback_no_vscode_suggestion.md
+feedback_rin_qa_after_build.md
+feedback_session_summary_at_end.md
+feedback_thailight_buttons_thai_navy.md
+feedback_verify_ui_before_done.md
+watinwanich-team.md</code></pre>
+
+      <p>14 files: 11 feedback rules + 3 team/ecosystem files (<code>agent-ecosystem.md</code>, <code>aokbab-rin-team.md</code>, <code>watinwanich-team.md</code>).</p>
+
+      <p>Then verify the shared-rules SKILL separately (the 13th @-import target lives outside <code>memory/</code>):</p>
+      <pre class="powershell"><code>Test-Path "$HOME\.claude\skills\shared-rules\SKILL.md"</code></pre>
+
+      <pre class="expected"><code>True</code></pre>
+
+      <h3>Phase 4 verification — the airtight gate</h3>
+      <ul class="checklist">
+        <li><code>/agents</code> lists all 4 bundles.</li>
+        <li><code>/memory</code> expands cleanly with all 14 @-imports resolved (13 → <code>memory/</code>, 1 → <code>skills/shared-rules/</code>).</li>
+        <li>All 10 trigger prompts produce the expected voice signal (8 main personas + Chonlada + Ayla).</li>
+        <li><code>memory/</code> contains 14 files; <code>skills/shared-rules/SKILL.md</code> exists.</li>
+        <li>Aokbab and Rin route correctly outside any project (global default).</li>
+      </ul>
+
+      <div class="postit">
+        <span class="postit-label">Ayla note</span>
+        <div class="postit-body">Ayla 🌺 only activates inside <code>thailen/</code> — phase 5.4 below tells you to clone thailen so her trigger test has somewhere to wake up. If you haven't cloned thailen yet, <em>skip her card</em> here and revisit after phase 5.</div>
+      </div>
+
+      <p style="margin-top:18px"><strong>If every box is ticked, the multi-agent system is live on this PC.</strong> The rest of the guide is plumbing — automation, project folders, sync — but the brain is now installed.</p>
+
+      <p><a class="page-link" href="#phase-5"><em>Wire up project folders</em><span class="arrow">→</span></a></p>
+    </section>
+
+    <!-- ───────── PHASE 5 ───────── -->
+    <section class="page" id="phase-5">
+      <span class="page-num">— 05 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">05.</span><em>Project</em> category folders <span class="thai">โครงการ</span></h2>
+        <div class="h-meta"><b>~10 min</b> · per-team defaults</div>
+      </div>
+
+      <p class="lede">
+        On the Mac, projects live under <code>~/Code/{Witzenschaftler,YZ,GC-Hub}</code> and each category folder has its own <code>CLAUDE.md</code> that flips the main-session default team. The Windows side mirrors this exactly under <code>C:\Code\</code>.
+      </p>
+
+      <h3><span class="num">5.1</span> Create the three category folders</h3>
+      <pre class="powershell"><code>New-Item -ItemType Directory -Path 'C:\Code\Witzenschaftler' -Force | Out-Null
+New-Item -ItemType Directory -Path 'C:\Code\YZ' -Force | Out-Null
+New-Item -ItemType Directory -Path 'C:\Code\GC-Hub' -Force | Out-Null
+Get-ChildItem 'C:\Code'</code></pre>
+
+      <pre class="expected"><code>    Directory: C:\Code
+
+Mode    LastWriteTime    Length Name
+----    -------------    ------ ----
+d----   2026-05-20 13:00        GC-Hub
+d----   2026-05-20 13:00        Witzenschaftler
+d----   2026-05-20 13:00        YZ</code></pre>
+
+      <h3><span class="num">5.2</span> Drop the category CLAUDE.md templates into place</h3>
+      <p>The templates live in the synced repo at <code>~/.claude/project-claude-md/</code>. Copy each one into its category folder:</p>
+
+      <pre class="powershell"><code>Copy-Item "$HOME\.claude\project-claude-md\Witzenschaftler.md" 'C:\Code\Witzenschaftler\CLAUDE.md' -Force
+Copy-Item "$HOME\.claude\project-claude-md\YZ.md"               'C:\Code\YZ\CLAUDE.md' -Force
+Copy-Item "$HOME\.claude\project-claude-md\GC-Hub.md"           'C:\Code\GC-Hub\CLAUDE.md' -Force</code></pre>
+
+      <div class="postit">
+        <span class="postit-label">why <em>copy</em> not link</span>
+        <div class="postit-body">the installed copies are intentionally <em>not</em> tracked. They live outside <code>~/.claude</code>'s git boundary so they don't pollute the repo, and they get refreshed by copy when the template changes. <em>Edit the template, commit, pull, re-copy.</em></div>
+      </div>
+
+      <h3><span class="num">5.3</span> Smoke-test the upward-walk</h3>
+      <p>Start a Claude Code session <em>inside</em> each category folder and ask which team is the default. Each should answer correctly based on the category CLAUDE.md.</p>
+
+      <pre class="powershell"><code>cd C:\Code\YZ
+claude</code></pre>
+      <p>Ask: <em>"Without me invoking anyone by name, who's the default team here and why?"</em></p>
+
+      <p><strong>Expected signal</strong> — the answer names <em>Aokbab</em> and/or <em>Rin</em> (or "Jinta Architects"), and references yoozoo GmbH context. Exact wording will vary every session; match on the team name, not the sentence.</p>
+
+      <p>Repeat in <code>C:\Code\Witzenschaftler</code> (expect <em>Thara 🎯</em> as default, with Tawan ☂️ for creative/lifestyle) and <code>C:\Code\GC-Hub</code> (expect <em>Watinwanich</em> bundle, defaulting to Din 🌿).</p>
+
+      <h3><span class="num">5.4</span> Clone <code>thailen/</code> so Ayla has a home</h3>
+      <p>Ayla 🌺 is project-scoped to thailen — her CLAUDE.md frontmatter lives at <code>thailen/CLAUDE.md</code>. Without the repo cloned, the Ayla trigger card in Phase 4 has nowhere to land. Clone it now:</p>
+      <pre class="powershell"><code>cd 'C:\Code\Witzenschaftler'
+gh repo clone thailen
+Test-Path 'C:\Code\Witzenschaftler\thailen\CLAUDE.md'</code></pre>
+
+      <pre class="expected"><code>True</code></pre>
+
+      <p>Now go back to Phase 4.4 and run the Ayla trigger card from inside <code>C:\Code\Witzenschaftler\thailen</code>.</p>
+
+      <div class="postit">
+        <span class="postit-label">other repos</span>
+        <div class="postit-body">if you have other active projects (metamorph, QMDB, hubspot, etc.) — clone them now too in the matching category folder. <em>The auto-pull task</em> from phase 7 will keep them all current once they're cloned.</div>
+      </div>
+
+      <h3>Phase 5 verification</h3>
+      <ul class="checklist">
+        <li>Three folders exist under <code>C:\Code\</code>.</li>
+        <li>Each has the correct category <code>CLAUDE.md</code> installed from the template.</li>
+        <li>A Claude Code session inside YZ names Aokbab/Rin as default.</li>
+        <li>A session inside Witzenschaftler names Thara as default.</li>
+        <li>A session inside GC-Hub names Watinwanich/Din as default.</li>
+        <li><code>thailen/</code> is cloned under <code>Witzenschaftler/</code> and its <code>CLAUDE.md</code> exists.</li>
+        <li>Ayla trigger card runs successfully from inside <code>thailen/</code>.</li>
+      </ul>
+
+      <p><a class="page-link" href="#phase-6"><em>Install <code>New-Project</code></em><span class="arrow">→</span></a></p>
+    </section>
+
+    <!-- ───────── PHASE 6 ───────── -->
+    <section class="page" id="phase-6">
+      <span class="page-num">— 06 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">06.</span><em>The</em> <code>New-Project</code> function <span class="thai">ฟังก์ชัน</span></h2>
+        <div class="h-meta"><b>~10 min</b> · Windows mirror of Mac's <code>new-project</code> bash function</div>
+      </div>
+
+      <p class="lede">
+        On Mac, <code>new-project Witzenschaftler my-thing</code> scaffolds a folder and pushes a private GitHub repo in one shot. The Windows mirror is a PowerShell function called <code>New-Project</code>, loaded from your <code>$PROFILE</code>.
+      </p>
+
+      <h3><span class="num">6.1</span> Open your PowerShell profile</h3>
+      <pre class="powershell"><code>if (-not (Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force | Out-Null }
+notepad $PROFILE</code></pre>
+
+      <h3><span class="num">6.2</span> Add one line to dot-source the synced script</h3>
+      <p>Inside the open Notepad, append:</p>
+      <pre class="powershell"><code># Load New-Project function from the synced claude-config repo
+. "$HOME\.claude\scripts\new-project-powershell.ps1"</code></pre>
+
+      <p>Save and close. The advantage of dot-sourcing the synced file (vs. pasting the function body) — when phi improves the script on the Mac and pushes, your next <code>git pull</code> on Windows brings the improvement; no profile rewrite needed.</p>
+
+      <div class="postit">
+        <span class="postit-label">different drive?</span>
+        <div class="postit-body">if your Code root lives on <code>D:\Code\</code> (or anywhere other than <code>C:\Code\</code>) — set <em>once</em> per machine: <code>[Environment]::SetEnvironmentVariable('CLAUDE_CODE_ROOT', 'D:\Code', 'User')</code>. New PowerShell sessions will pick it up.</div>
+      </div>
+
+      <h3><span class="num">6.3</span> Reload the profile</h3>
+      <pre class="powershell"><code>. $PROFILE
+Get-Command New-Project</code></pre>
+
+      <pre class="expected"><code>CommandType  Name         Version  Source
+-----------  ----         -------  ------
+Function     New-Project</code></pre>
+
+      <div class="postit">
+        <span class="postit-label">execution policy</span>
+        <div class="postit-body">if dot-sourcing the script fails with <em>"running scripts is disabled"</em> — run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> in admin PowerShell once, then retry. <em>RemoteSigned</em> still allows your own scripts.</div>
+      </div>
+
+      <h3><span class="num">6.4</span> Smoke test — create + delete a throwaway</h3>
+      <pre class="powershell"><code>New-Project -Category Witzenschaftler -Name nong-test-project</code></pre>
+
+      <pre class="expected"><code>[OK] created C:\Code\Witzenschaftler\nong-test-project
+[OK] pushed to github.com/otherjen/nong-test-project (private)</code></pre>
+
+      <p>Inspect:</p>
+      <pre class="powershell"><code>Get-ChildItem 'C:\Code\Witzenschaftler\nong-test-project' -Force
+gh repo view otherjen/nong-test-project --web</code></pre>
+
+      <p>If the folder has <code>CLAUDE.md</code>, <code>README.md</code>, <code>.git</code>, and the GitHub repo opens in your browser — you're good. Clean up:</p>
+
+      <pre class="powershell"><code>gh repo delete otherjen/nong-test-project --yes
+Remove-Item 'C:\Code\Witzenschaftler\nong-test-project' -Recurse -Force</code></pre>
+
+      <h3>Phase 6 verification</h3>
+      <ul class="checklist">
+        <li><code>Get-Command New-Project</code> finds the function.</li>
+        <li>Test project created locally with template files.</li>
+        <li>Test project pushed to GitHub as private.</li>
+        <li>Pre-commit hook didn't block the initial commit (no accidental secrets in template).</li>
+        <li>Test project cleaned up — no orphan repos on GitHub.</li>
+      </ul>
+
+      <p><a class="page-link" href="#phase-7"><em>Schedule the automation</em><span class="arrow">→</span></a></p>
+    </section>
+
+    <!-- ───────── PHASE 7 ───────── -->
+    <section class="page" id="phase-7">
+      <span class="page-num">— 07 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">07.</span><em>Automation</em> <span class="thai">อัตโนมัติ</span></h2>
+        <div class="h-meta"><b>~15 min</b> · 2 scheduled tasks, run from elevated PowerShell</div>
+      </div>
+
+      <p class="lede">
+        Two background tasks make the system self-tending. The backup task copies <code>CLAUDE.md</code> daily at 3 AM in case anything corrupts it. The auto-pull task fans out across all known repos every 15 minutes so the Mac's commits land here without you thinking about it.
+      </p>
+
+      <h3><span class="num">7.1</span> Daily CLAUDE.md backup — Task Scheduler</h3>
+      <p>The script already lives in the synced repo at <code>~/.claude/backup-claude-md.ps1</code>. Test it manually first:</p>
+
+      <pre class="powershell"><code>powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.claude\backup-claude-md.ps1"
+Get-ChildItem "$HOME\.claude\backups"</code></pre>
+
+      <p>You should see one <code>CLAUDE.md.YYYY-MM-DD.bak</code> file. Now register the scheduled task — open <strong>admin</strong> PowerShell:</p>
+
+      <pre class="powershell"><code>$Action  = New-ScheduledTaskAction -Execute 'powershell.exe' `
+            -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$HOME\.claude\backup-claude-md.ps1`""
+$Trigger = New-ScheduledTaskTrigger -Daily -At 3am
+$Set     = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries `
+            -DontStopIfGoingOnBatteries -StartWhenAvailable
+Register-ScheduledTask -TaskName 'com.phi.claude-backup' `
+    -Action $Action -Trigger $Trigger -Settings $Set</code></pre>
+
+      <p>Verify:</p>
+      <pre class="powershell"><code>Get-ScheduledTask -TaskName 'com.phi.claude-backup' | Select-Object TaskName, State</code></pre>
+
+      <pre class="expected"><code>TaskName              State
+--------              -----
+com.phi.claude-backup Ready</code></pre>
+
+      <h3><span class="num">7.2</span> Auto-pull task — every 15 min + at logon</h3>
+      <p>The auto-pull script <code>~/.claude/scripts/auto-pull-all.ps1</code> walks every tracked repo, fetches, and ff-only-pulls when behind. Test it manually:</p>
+
+      <pre class="powershell"><code>powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.claude\scripts\auto-pull-all.ps1"
+Get-Content "$HOME\.claude\auto-pull.log" -Tail 10</code></pre>
+
+      <p>The log will only have entries if something was actually pulled or there was a conflict — silence means clean run.</p>
+
+      <p>Register the task — still in admin PowerShell:</p>
+
+      <pre class="powershell"><code>$Action  = New-ScheduledTaskAction -Execute 'powershell.exe' `
+            -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$HOME\.claude\scripts\auto-pull-all.ps1`""
+$Trig15  = New-ScheduledTaskTrigger -Once -At (Get-Date) `
+            -RepetitionInterval (New-TimeSpan -Minutes 15) -RepetitionDuration ([TimeSpan]::MaxValue)
+$Logon   = New-ScheduledTaskTrigger -AtLogOn
+$Set     = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries `
+            -DontStopIfGoingOnBatteries -StartWhenAvailable
+Register-ScheduledTask -TaskName 'com.phi.claude-autopull' `
+    -Action $Action -Trigger @($Trig15, $Logon) -Settings $Set</code></pre>
+
+      <p>Verify both tasks now exist:</p>
+
+      <pre class="powershell"><code>Get-ScheduledTask -TaskName 'com.phi.claude-*' | Select-Object TaskName, State</code></pre>
+
+      <pre class="expected"><code>TaskName               State
+--------               -----
+com.phi.claude-autopull Ready
+com.phi.claude-backup   Ready</code></pre>
+
+      <div class="heads-up">
+        <p><strong>Burnt Toast notifications</strong> — the auto-pull script tries to use the <code>BurntToast</code> PowerShell module for nicer notifications and falls back silently if it's missing. If you want the polished toasts, run once: <code>Install-Module -Name BurntToast -Scope CurrentUser -Force</code>.</p>
+      </div>
+
+      <h3><span class="num">7.3</span> Optional — install Desktop one-click shortcuts</h3>
+      <p>The synced repo ships PowerShell wrapper scripts that surface git ops as friendly <code>MessageBox</code> dialogs — no terminal needed. The installer drops four <code>.lnk</code> files on your Desktop:</p>
+      <ul class="tight">
+        <li><strong>Claude Pull</strong> — <code>git pull</code> in <code>~/.claude</code>, popup shows result</li>
+        <li><strong>Claude Save</strong> — commit + push any changes in <code>~/.claude</code></li>
+        <li><strong>Claude Status</strong> — sync state vs origin, popup summary</li>
+        <li><strong>Claude New Project</strong> — wizard prompting for category + name, then runs <code>New-Project</code></li>
+      </ul>
+
+      <pre class="powershell"><code>powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.claude\scripts\install-windows-shortcuts.ps1"
+Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter 'Claude *.lnk'</code></pre>
+
+      <pre class="expected"><code>    Directory: C:\Users\jennyheine\Desktop
+
+Mode    LastWriteTime    Length Name
+----    -------------    ------ ----
+-a---   2026-05-20 14:30   1234 Claude New Project.lnk
+-a---   2026-05-20 14:30   1234 Claude Pull.lnk
+-a---   2026-05-20 14:30   1234 Claude Save.lnk
+-a---   2026-05-20 14:30   1234 Claude Status.lnk</code></pre>
+
+      <p>Skip if you'd rather stay terminal-only. The scheduled tasks from 7.1 and 7.2 do the heavy lifting either way — these shortcuts are just polish for "I want to check sync state without opening PowerShell."</p>
+
+      <h3>Phase 7 verification</h3>
+      <ul class="checklist">
+        <li>Manual backup created a <code>.bak</code> file.</li>
+        <li>Manual auto-pull ran without errors.</li>
+        <li>Both scheduled tasks show <code>State = Ready</code>.</li>
+        <li>Triggers are correct: 3 AM daily for backup, 15-min repeat + logon for auto-pull.</li>
+        <li>(Optional) 4 Desktop shortcuts present and clickable.</li>
+      </ul>
+
+      <p><a class="page-link" href="#phase-8"><em>Sync your Obsidian vault next</em><span class="arrow">→</span></a></p>
+    </section>
+
+    <!-- ───────── PHASE 8 — OBSIDIAN VAULT SYNC ───────── -->
+    <section class="page" id="phase-8">
+      <span class="page-num">— 08 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">08.</span><em>Obsidian</em> vault sync <span class="thai">บันทึก</span></h2>
+        <div class="h-meta"><b>~20 min</b> · spans Mac + Windows · one-time setup</div>
+      </div>
+
+      <p class="lede">
+        Mirror the <code>claude-config</code> pattern for your <em>Mind-Palace</em> vault: private GitHub repo, gitleaks-protected commits, and the same 15-minute auto-pull task you set up in phase 7. The vault path is already in <code>auto-pull-all.{sh,ps1}</code> — once the repo exists on both machines, sync runs by itself.
+      </p>
+
+      <div class="heads-up">
+        <p><strong>Order matters in this phase.</strong> 8.1–8.3 run on the <em>Mac</em> first (one-time, makes the vault a real git repo and pushes to GitHub). 8.4 onward runs on <em>Windows</em>. If you're following the guide on the Windows PC and haven't touched the Mac yet — pause here, walk over to the Mac, run 8.1–8.3, then come back.</p>
+      </div>
+
+      <h3><span class="num">8.1</span> <em>Mac</em> — initialize Mind-Palace as a git repo</h3>
+      <p>Vault lives at <code>~/Obsidian/Mind-Palace/</code>. Make it a repo:</p>
+      <pre class="bash"><code>cd ~/Obsidian/Mind-Palace
+git init -b main
+git config --local core.hooksPath ../../.claude/git-hooks  # reuse the gitleaks hook
+git config --local --get core.hooksPath</code></pre>
+
+      <pre class="expected"><code>../../.claude/git-hooks</code></pre>
+
+      <p>Wiring the same gitleaks pre-commit hook means any API key, token, or password you accidentally paste into a daily note gets blocked at commit time — same safety net as the config repo.</p>
+
+      <h3><span class="num">8.2</span> <em>Mac</em> — gitignore the per-machine Obsidian state</h3>
+      <p>Obsidian writes per-machine state into <code>.obsidian/</code> (window layout, auto-backups). Those would create constant noise + merge conflicts across machines. Notes themselves and your plugin/theme config track cleanly.</p>
+
+      <div class="heads-up">
+        <p><strong>Three tripwires from the live setup</strong> — the gitignore below already handles all three, but read so you know <em>why</em> each block is there:</p>
+        <p><strong>(1) Global gitignore conflict</strong> — phi's <code>~/.gitignore_global</code> excludes <code>.obsidian/</code> for every repo on the Mac. For Mind-Palace we want it tracked, so the local <code>.gitignore</code> opens with <code>!.obsidian/</code> + <code>!.obsidian/**</code> to override.</p>
+        <p><strong>(2) Plugin source code = false-positive magnet</strong> — community plugin <code>main.js</code> files are 200kB+ minified blobs that frequently contain base64 / PEM / regex constants gitleaks reads as "API keys". Don't track plugin source; track only <code>manifest.json</code> (id + version) and <code>data.json</code> (your prefs). Obsidian auto-reinstalls each plugin on the new machine using <code>community-plugins.json</code>.</p>
+        <p><strong>(3) Absolute-path symlinks don't port</strong> — if your vault has top-level shortcut symlinks (e.g. <code>Code → /Users/jennyheine/Code</code>, <code>claude → /Users/jennyheine/.claude</code>) they store Mac-absolute paths that won't resolve on Windows. The gitignore drops them; recreate per-machine if needed.</p>
+      </div>
+
+      <pre class="bash"><code>cat &gt; ~/Obsidian/Mind-Palace/.gitignore &lt;&lt;'EOF'
+# Override the global ~/.gitignore_global which excludes ".obsidian" for all
+# repos on this Mac. For Mind-Palace specifically, we DO want most .obsidian/
+# config tracked so plugin/appearance/graph state syncs cross-machine.
+!.obsidian/
+!.obsidian/**
+
+# Now re-ignore the per-machine noise inside .obsidian/
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/workspace*
+
+# Auto-backup duplicates Obsidian writes on graph/appearance changes
+.obsidian/*.bak
+.obsidian/*.bak[0-9]*
+.obsidian/*pre-restore*
+
+# Plugin source code — DO NOT track. Obsidian auto-reinstalls plugins from
+# community-plugins.json on first launch. Tracking the bundled JS adds noise
+# (220kB minified lines), false-positive gitleaks hits inside vendored crypto
+# libs, and merge conflicts when plugins auto-update independently per machine.
+# Track only manifest.json (plugin id + version) and data.json (user prefs).
+.obsidian/plugins/*/main.js
+.obsidian/plugins/*/styles.css
+
+# Top-level shortcut symlinks to ~/Code, ~/.claude, etc. — if they exist, they
+# store Mac-absolute paths that won't resolve on Windows. Recreate per machine.
+/Code
+/claude
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local trash + temp
+.trash/
+*.tmp
+EOF</code></pre>
+
+      <p>Audit what's about to be tracked before committing — three checks, in order:</p>
+
+      <pre class="bash"><code>cd ~/Obsidian/Mind-Palace
+git add .
+
+# 1. Confirm .obsidian/ config files are actually staged (catches the global-
+#    gitignore tripwire — if this returns nothing, the !-prefix didn't override)
+git diff --cached --name-only | grep '\.obsidian'
+
+# 2. Scan for any symlinks pointing at absolute Mac paths (mode 120000)
+git ls-files --stage | awk '$1=="120000"{print $4}'
+
+# 3. Gitleaks dry-run (the pre-commit hook will run this on commit; running
+#    explicitly here means you see leaks before typing the commit message)
+gitleaks git --staged --redact</code></pre>
+
+      <p>Expected: check 1 lists <code>app.json</code>, <code>appearance.json</code>, <code>community-plugins.json</code>, <code>core-plugins.json</code>, <code>graph.json</code>, plus <code>plugins/&lt;name&gt;/manifest.json</code> for each plugin. Check 2 returns <em>empty</em> (no absolute-Mac-path symlinks staged). Check 3 says <code>no leaks found</code>. <strong>If any of the three fail — stop and resolve before committing.</strong></p>
+
+      <div class="postit">
+        <span class="postit-label">if gitleaks flags a plugin .js</span>
+        <div class="postit-body">that's the false-positive case from tripwire #2 above. The fix is already in the gitignore (<code>.obsidian/plugins/*/main.js</code> is excluded). If you somehow staged one anyway — <code>git rm --cached</code> and re-run the audit.</div>
+      </div>
+
+      <h3><span class="num">8.3</span> <em>Mac</em> — create private repo and push</h3>
+      <pre class="bash"><code>cd ~/Obsidian/Mind-Palace
+git commit -m "initial commit: Mind-Palace vault"
+gh repo create mind-palace --private --source=. --remote=origin --push
+gh repo view mind-palace --web</code></pre>
+
+      <p>Browser opens. Confirm the repo is <strong>private</strong> (lock icon next to the name), files are there, no secrets visible.</p>
+
+      <p>Turn on push protection: Settings → Code security → <strong>Push protection</strong> → Enable. Same belt-and-suspenders setup as the config repo.</p>
+
+      <h3><span class="num">8.4</span> <em>Windows</em> — clone Mind-Palace into the matching path</h3>
+      <p>Back on the PC. The vault path on Windows mirrors Mac: <code>%USERPROFILE%\Obsidian\Mind-Palace\</code>.</p>
+
+      <pre class="powershell"><code>New-Item -ItemType Directory -Path "$HOME\Obsidian" -Force | Out-Null
+gh repo clone mind-palace "$HOME\Obsidian\Mind-Palace"
+cd "$HOME\Obsidian\Mind-Palace"
+git config --local core.hooksPath ..\..\.claude\git-hooks
+git status</code></pre>
+
+      <pre class="expected"><code>On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean</code></pre>
+
+      <div class="postit">
+        <span class="postit-label">OneDrive watch-out</span>
+        <div class="postit-body">if <code>%USERPROFILE%\</code> is OneDrive-synced, OneDrive may also try to sync <code>Obsidian\Mind-Palace\</code>. <em>Two sync systems on the same folder = pain.</em> OneDrive → Settings → Account → Choose folders → uncheck the <code>Obsidian</code> folder.</div>
+      </div>
+
+      <h3><span class="num">8.5</span> Set <code>OBSIDIAN_VAULT_PATH</code> on each machine</h3>
+      <p>The <code>obsidian-cli</code> skill (v1.4.0+) honors this env var as the canonical "where is the vault" signal. It's not a CLI-targeting mechanism — the official Obsidian CLI's positional multi-vault syntax is known-flaky, so the skill instead uses Obsidian's "most recently active vault" default. The env var is for filesystem-level scripts (rsync, grep, Python tooling) that need a portable vault path on either OS. Mirrors the <code>CLAUDE_CODE_ROOT</code> pattern from phase 6.</p>
+
+      <p><strong>On Windows</strong> — set the user-scoped env var once:</p>
+      <pre class="powershell"><code>[Environment]::SetEnvironmentVariable('OBSIDIAN_VAULT_PATH', "$HOME\Obsidian\Mind-Palace", 'User')
+
+# Verify in a fresh PowerShell window
+$env:OBSIDIAN_VAULT_PATH</code></pre>
+
+      <pre class="expected"><code>C:\Users\jennyheine\Obsidian\Mind-Palace</code></pre>
+
+      <p><strong>On Mac</strong> — add to <code>~/.zshrc</code>:</p>
+      <pre class="bash"><code>echo 'export OBSIDIAN_VAULT_PATH="$HOME/Obsidian/Mind-Palace"' &gt;&gt; ~/.zshrc
+source ~/.zshrc
+echo "$OBSIDIAN_VAULT_PATH"</code></pre>
+
+      <h3><span class="num">8.6</span> Confirm the auto-pull task already covers the vault</h3>
+      <p>Both <code>auto-pull-all.sh</code> (Mac) and <code>auto-pull-all.ps1</code> (Windows) now include <code>~/Obsidian/Mind-Palace</code> in the repo list. Verify on Windows:</p>
+
+      <pre class="powershell"><code>Select-String -Path "$HOME\.claude\scripts\auto-pull-all.ps1" -Pattern 'Mind-Palace'</code></pre>
+
+      <pre class="expected"><code>... auto-pull-all.ps1:11:    "$HOME\Obsidian\Mind-Palace",</code></pre>
+
+      <p>Force a run to confirm the task now pulls the vault when it's behind:</p>
+      <pre class="powershell"><code>powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.claude\scripts\auto-pull-all.ps1"
+Get-Content "$HOME\.claude\auto-pull.log" -Tail 5</code></pre>
+
+      <p>A clean run logs nothing (silence = no-op). If Mind-Palace is behind, you'll see a <code>~/Obsidian/Mind-Palace — clean, behind N → PULLED (ff)</code> line.</p>
+
+      <h3><span class="num">8.7</span> Smoke-test the vault sync</h3>
+      <p><strong>On Mac</strong> — drop a marker file at the vault root and push:</p>
+      <pre class="bash"><code>cd ~/Obsidian/Mind-Palace
+echo "&lt;!-- sync test from mac --&gt;" &gt; sync-test.md
+git add sync-test.md
+git commit -m "test: vault sync from mac"
+git push</code></pre>
+
+      <p><strong>On Windows</strong> — wait 15 min or force the auto-pull:</p>
+      <pre class="powershell"><code>powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.claude\scripts\auto-pull-all.ps1"
+Select-String -Path "$HOME\Obsidian\Mind-Palace\sync-test.md" -Pattern 'sync test from mac'</code></pre>
+
+      <p>Match found → sync works. <strong>Clean up:</strong> on the Mac, delete the marker, commit, push, then force a pull on Windows again so the deletion syncs down:</p>
+
+      <pre class="bash"><code>cd ~/Obsidian/Mind-Palace
+rm sync-test.md
+git add -A
+git commit -m "cleanup: remove sync test marker"
+git push</code></pre>
+
+      <div class="heads-up">
+        <p><strong>If you have Obsidian open while auto-pull modifies files</strong> — Obsidian shows an "external change" prompt. Click "Use external version" to accept the synced content. <em>Best practice:</em> close Obsidian on the side you're not actively editing on, or accept that you'll click that prompt occasionally.</p>
+      </div>
+
+      <h3>Phase 8 verification</h3>
+      <ul class="checklist">
+        <li>Vault is a git repo on both machines; <code>git remote -v</code> points to <code>github.com/&lt;you&gt;/mind-palace</code>.</li>
+        <li><code>core.hooksPath</code> on the vault clone points to the synced <code>~/.claude/git-hooks</code> (gitleaks active).</li>
+        <li><code>.gitignore</code> excludes <code>workspace.json</code>, <code>*.bak</code>, plugin <code>main.js</code>/<code>styles.css</code>; opens with <code>!.obsidian/</code> to override the global Mac gitignore.</li>
+        <li><code>git ls-files --stage | awk '$1=="120000"'</code> returns empty — no absolute-Mac-path symlinks committed.</li>
+        <li><code>OBSIDIAN_VAULT_PATH</code> env var resolves correctly on each machine.</li>
+        <li>Auto-pull script includes the vault path; manual run completes without errors.</li>
+        <li>Smoke test marker traveled Mac → Windows (and back) successfully.</li>
+        <li>OneDrive isn't double-syncing the vault folder (if applicable).</li>
+      </ul>
+
+      <p><a class="page-link" href="#phase-9"><em>Smoke-test the config repo sync</em><span class="arrow">→</span></a></p>
+    </section>
+
+    <!-- ───────── PHASE 9 — TWO-WAY SYNC SMOKE TEST ───────── -->
+    <section class="page" id="phase-9">
+      <span class="page-num">— 09 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">09.</span><em>Two-way</em> sync test <span class="thai">ซิงค์</span></h2>
+        <div class="h-meta"><b>~10 min</b> · needs Mac reachable</div>
+      </div>
+
+      <p class="lede">
+        One last test: edits travel both ways through GitHub. Anything else from here on out is just using the system.
+      </p>
+
+      <h3><span class="num">9.1</span> Windows → Mac</h3>
+      <p>On Windows:</p>
+      <pre class="powershell"><code>cd "$HOME\.claude"
+Add-Content CLAUDE.md "`n&lt;!-- sync test from windows --&gt;"
+git add CLAUDE.md
+git commit -m "test: windows sync"
+git push</code></pre>
+
+      <p>On Mac:</p>
+      <pre class="bash"><code>cd ~/.claude
+git pull
+grep "sync test from windows" CLAUDE.md</code></pre>
+
+      <p>The grep should find the marker. Now reverse:</p>
+
+      <h3><span class="num">9.2</span> Mac → Windows (via auto-pull)</h3>
+      <p>On Mac — remove the test line, commit, push:</p>
+      <pre class="bash"><code>cd ~/.claude
+sed -i '' '/sync test from windows/d' CLAUDE.md
+git add CLAUDE.md
+git commit -m "cleanup: remove sync marker"
+git push</code></pre>
+
+      <p>On Windows — either wait 15 minutes for auto-pull or force it now:</p>
+      <pre class="powershell"><code>powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.claude\scripts\auto-pull-all.ps1"
+Select-String -Path "$HOME\.claude\CLAUDE.md" -Pattern 'sync test from windows'</code></pre>
+
+      <pre class="expected"><code>(empty — no match, the cleanup synced down)</code></pre>
+
+      <h3>Phase 9 verification</h3>
+      <ul class="checklist">
+        <li>Windows commit reached Mac via <code>git pull</code>.</li>
+        <li>Mac commit reached Windows via auto-pull (or manual force).</li>
+        <li>Neither side reports diverged state.</li>
+        <li><code>git log --oneline -5</code> shows the same five top commits on both machines.</li>
+      </ul>
+
+      <p><a class="page-link" href="#airtight"><em>Run the airtight checklist</em><span class="arrow">→</span></a></p>
+    </section>
+
+    <!-- ───────── AIRTIGHT VERIFICATION ───────── -->
+    <section class="page" id="airtight">
+      <span class="page-num">— 10 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">10.</span><em>Airtight</em> checklist <span class="thai">แน่นหนา</span></h2>
+        <div class="h-meta"><b>~10 min</b> · every box must be ticked · don't skip</div>
+      </div>
+
+      <p class="lede">
+        This is the final gate. If you can tick every box on this page, the Windows side mirrors the Mac and the multi-agent system is fully operational. Anything unchecked is a latent failure waiting to bite.
+      </p>
+
+      <h3>Plumbing</h3>
+      <ul class="checklist">
+        <li>Git, GitHub CLI, gitleaks, Node, Claude Code — all six return versions.</li>
+        <li><code>git config --global --list</code> includes <code>autocrlf=false</code>, <code>longpaths=true</code>, <code>symlinks=true</code>, <code>pull.rebase=true</code>.</li>
+        <li><code>gh auth status</code> shows the right account, HTTPS protocol.</li>
+        <li><code>~/.claude/.git</code> exists; <code>git remote -v</code> points to <code>github.com/otherjen/claude-config</code>.</li>
+        <li><code>~/.claude</code> local <code>core.hooksPath</code> is <code>git-hooks</code>.</li>
+        <li>Pre-commit hook blocks a fake-secret test commit; the test file is cleaned up.</li>
+      </ul>
+
+      <h3>The brain</h3>
+      <ul class="checklist">
+        <li><code>/agents</code> shows all 4 bundles (<code>aokbab-rin</code>, <code>watinwanich</code>, <code>tawan</code>, <code>thara</code>).</li>
+        <li><code>/memory</code> opens cleanly with every @-import expanded.</li>
+        <li>14 <code>@~/.claude</code> lines in the global <code>CLAUDE.md</code> — 13 target <code>memory/</code>, 1 targets <code>skills/shared-rules/SKILL.md</code>.</li>
+        <li><code>memory/</code> contains 14 files (11 feedback + 3 team/ecosystem); <code>skills/shared-rules/SKILL.md</code> exists.</li>
+        <li>10 trigger tests pass — Aokbab, Rin, Din, Apo, Lom, Fai, Chonlada, Tawan, Thara, Ayla (Ayla only inside <code>thailen/</code>).</li>
+        <li>Each agent's board-posting icon is the <em>first character</em> of any test board message: 📐 🎨 🌿 🌊 🌪️ 🔥 🪷 ☂️ 🎯 🌺.</li>
+      </ul>
+
+      <h3>Folders &amp; project bootstrap</h3>
+      <ul class="checklist">
+        <li><code>C:\Code\Witzenschaftler</code>, <code>C:\Code\YZ</code>, <code>C:\Code\GC-Hub</code> all exist with their category <code>CLAUDE.md</code> installed.</li>
+        <li>Claude Code session inside YZ names Aokbab/Rin as default; inside Witzenschaftler "Thara"; inside GC-Hub "Watinwanich/Din".</li>
+        <li><code>thailen/</code> cloned under <code>Witzenschaftler/</code> — Ayla activation confirmed inside it.</li>
+        <li><code>Get-Command New-Project</code> finds the function loaded from <code>$PROFILE</code>.</li>
+        <li>Test project created + pushed + deleted — no orphan repos on GitHub.</li>
+      </ul>
+
+      <h3>Automation</h3>
+      <ul class="checklist">
+        <li><code>com.phi.claude-backup</code> task registered, daily 3 AM.</li>
+        <li><code>com.phi.claude-autopull</code> task registered, every 15 min + at logon.</li>
+        <li>Manual run of each produces expected output (a backup file / a no-op or pull entry in the log).</li>
+        <li>(Optional but recommended) <code>BurntToast</code> module installed for nicer notifications.</li>
+      </ul>
+
+      <h3>Vault sync (Obsidian / Mind-Palace)</h3>
+      <ul class="checklist">
+        <li><code>~/Obsidian/Mind-Palace</code> exists on both machines as a git repo pointing to private <code>github.com/&lt;you&gt;/mind-palace</code>.</li>
+        <li>Vault's <code>core.hooksPath</code> wired to <code>~/.claude/git-hooks</code> (gitleaks active on note commits).</li>
+        <li><code>.gitignore</code> opens with <code>!.obsidian/</code> override, excludes <code>workspace.json</code>, <code>*.bak</code>, plugin source (<code>main.js</code>/<code>styles.css</code>), and absolute-path symlinks.</li>
+        <li>No mode-120000 entries in <code>git ls-files --stage</code> (no Mac-absolute symlinks committed).</li>
+        <li><code>OBSIDIAN_VAULT_PATH</code> env var resolves on both machines.</li>
+        <li>Auto-pull script lists the vault path; manual run completes cleanly.</li>
+        <li>Smoke test marker traveled Mac → Windows successfully.</li>
+      </ul>
+
+      <h3>Two-way sync (config repo)</h3>
+      <ul class="checklist">
+        <li>Windows → Mac flow verified end-to-end.</li>
+        <li>Mac → Windows flow verified via auto-pull (or forced run).</li>
+        <li><code>git log --oneline -5</code> matches on both machines after the sync test.</li>
+        <li>No diverged state on either side; nothing showing as "dirty" or "ahead/behind" except intentionally.</li>
+      </ul>
+
+      <div class="verdict">
+        <h3>If every box above is ticked</h3>
+        <p>You're done. The Windows side now mirrors the Mac. The multi-agent system is fully live, the sync is airtight, and the QA gate (Rin 🎨) is in place by default on every Aokbab build.</p>
+        <p>From here on out: <code>git pull</code> at session start, <code>git push</code> at session end, and let the auto-pull handle the rest.</p>
+      </div>
+
+      <p style="margin-top:18px">If <em>any</em> box is unticked → go back to that phase and resolve before moving on. Skipping a missing tick because "it'll probably be fine" is exactly the failure mode this whole guide exists to prevent.</p>
+    </section>
+
+    <!-- ───────── TROUBLESHOOTING ───────── -->
+    <section class="page" id="troubleshooting">
+      <span class="page-num">— 11 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">11.</span><em>Troubleshooting</em> <span class="thai">ปัญหา</span></h2>
+        <div class="h-meta"><b>reference</b> · Windows-specific gotchas</div>
+      </div>
+
+      <p class="lede">
+        Common failure modes, indexed by symptom. If your symptom isn't here, check <code>~/.claude/auto-pull.log</code> and the <code>backup.log</code> first — they catch most automation-side failures.
+      </p>
+
+      <h3>Symptom: agents don't route by name</h3>
+      <p><strong>"Aokbab"</strong> produces a generic Claude response with no warmth signal. Cause: agent file frontmatter mismatch or missing.</p>
+      <pre class="powershell"><code>Get-ChildItem "$HOME\.claude\agents"
+Get-Content "$HOME\.claude\agents\aokbab-rin.md" -TotalCount 8</code></pre>
+      <p>The first ~5 lines should be a YAML frontmatter block with <code>name: aokbab-rin</code> and a <code>description:</code> field. If missing, your clone is incomplete — <code>cd ~/.claude; git pull --ff-only</code> to repair.</p>
+
+      <h3>Symptom: <code>/memory</code> shows raw <code>@~/.claude/memory/...</code> lines instead of expanding</h3>
+      <p>Cause: file at that path doesn't exist, or path uses Windows backslash instead of forward slash. The @-import resolution treats <code>~/.claude/</code> as the universal home base regardless of OS — forward slashes only inside the import line.</p>
+      <pre class="powershell"><code>Test-Path "$HOME\.claude\memory\feedback_rin_qa_after_build.md"</code></pre>
+      <p>Should return <code>True</code>. If <code>False</code> — <code>git pull --ff-only</code> in <code>~/.claude</code>.</p>
+
+      <h3>Symptom: <code>filename too long</code> on git operations</h3>
+      <p>Cause: <code>core.longpaths</code> not set on this clone or globally.</p>
+      <pre class="powershell"><code>git config --global core.longpaths true</code></pre>
+      <p>Re-run the failing operation.</p>
+
+      <h3>Symptom: line endings turn the diff into noise</h3>
+      <p>Cause: <code>core.autocrlf</code> got re-enabled somehow. Check and fix:</p>
+      <pre class="powershell"><code>git config --global core.autocrlf false
+git rm --cached -r .
+git reset --hard
+git pull --ff-only</code></pre>
+      <p><strong>Run <code>git reset --hard</code> only with a clean working tree</strong> — it overwrites local changes. If you have uncommitted edits, stash them first.</p>
+
+      <h3>Symptom: auto-pull task says "scripts disabled"</h3>
+      <p>Cause: ExecutionPolicy too restrictive. The task already passes <code>-ExecutionPolicy Bypass</code>, so this usually means the script file itself has a different problem. Check:</p>
+      <pre class="powershell"><code>Get-Content "$HOME\.claude\auto-pull.log" -Tail 20</code></pre>
+
+      <h3>Symptom: pre-commit hook says "gitleaks not installed"</h3>
+      <p>Cause: gitleaks not on PATH for the shell git invoked.</p>
+      <pre class="powershell"><code>where.exe gitleaks
+gitleaks version</code></pre>
+      <p>If empty: <code>winget install --id zricethezav.gitleaks -e</code> and restart the shell.</p>
+
+      <h3>Symptom: Diverged state on auto-pull</h3>
+      <p>Cause: you committed on Windows while the Mac also committed; auto-pull refuses to merge automatically. The log entry looks like:</p>
+      <pre><code>[ts] ~/.claude — DIVERGED (ahead 1, behind 2), skipped</code></pre>
+      <p>Resolve manually:</p>
+      <pre class="powershell"><code>cd "$HOME\.claude"
+git fetch origin
+git rebase origin/main
+# resolve any conflicts shown
+git rebase --continue
+git push</code></pre>
+
+      <h3>Symptom: OneDrive is backing up <code>.claude</code> redundantly</h3>
+      <p>Optional fix — OneDrive → Settings → Account → Choose folders → uncheck <code>.claude</code>. Doesn't break anything if left on, just creates a redundant backup layer over the git history.</p>
+
+      <h3>Symptom: Claude Code itself feels different — replies are flatter or skip rules</h3>
+      <p>Most likely the <code>CLAUDE.md</code> isn't loading. Run this and confirm output:</p>
+      <pre class="powershell"><code>Get-Content "$HOME\.claude\CLAUDE.md" -TotalCount 25</code></pre>
+      <p>If this returns empty, the file is missing — pull. If it's there but Claude Code reports unfamiliar rules, restart the Claude Code session entirely; memory is loaded at session start.</p>
+
+      <p><a class="page-link" href="#rollback"><em>If everything went wrong — rollback</em><span class="arrow">→</span></a></p>
+    </section>
+
+    <!-- ───────── ROLLBACK ───────── -->
+    <section class="page" id="rollback">
+      <span class="page-num">— 12 —</span>
+      <div class="h-shelf">
+        <h2><span class="num">12.</span><em>Rollback</em> <span class="thai">ย้อนกลับ</span></h2>
+        <div class="h-meta"><b>reference</b> · use only if needed</div>
+      </div>
+
+      <p class="lede">
+        If something went badly wrong and you'd rather start over: here's how to undo each phase. <em>Read all the way through before running anything.</em>
+      </p>
+
+      <h3>Restore the pre-migration state</h3>
+      <p>If you took the Phase 3 backup, restoration is a single move:</p>
+      <pre class="powershell"><code>Remove-Item "$HOME\.claude" -Recurse -Force
+if (Test-Path "$HOME\.claude.pre-migration-backup") {
+    Move-Item "$HOME\.claude.pre-migration-backup" "$HOME\.claude"
+}</code></pre>
+
+      <h3>Remove the scheduled tasks</h3>
+      <pre class="powershell"><code>Unregister-ScheduledTask -TaskName 'com.phi.claude-backup' -Confirm:$false
+Unregister-ScheduledTask -TaskName 'com.phi.claude-autopull' -Confirm:$false</code></pre>
+
+      <h3>Remove the <code>New-Project</code> dot-source line</h3>
+      <p>Edit <code>$PROFILE</code> and delete the line that dot-sources <code>new-project-powershell.ps1</code>. Reload:</p>
+      <pre class="powershell"><code>. $PROFILE
+Get-Command New-Project -ErrorAction SilentlyContinue</code></pre>
+      <p>Should now return nothing.</p>
+
+      <h3>Remove category folders (only if you didn't have real projects there yet)</h3>
+      <pre class="powershell"><code># DANGER: only if these folders are empty or you really mean it
+Remove-Item 'C:\Code\Witzenschaftler' -Recurse -Force
+Remove-Item 'C:\Code\YZ' -Recurse -Force
+Remove-Item 'C:\Code\GC-Hub' -Recurse -Force
+Remove-Item 'C:\Code' -Force  # only if now empty</code></pre>
+
+      <h3>Remove the vault clone (only if you're abandoning sync)</h3>
+      <pre class="powershell"><code>Remove-Item "$HOME\Obsidian\Mind-Palace" -Recurse -Force
+[Environment]::SetEnvironmentVariable('OBSIDIAN_VAULT_PATH', $null, 'User')</code></pre>
+      <p>The vault still exists on GitHub and on the Mac — this only removes the Windows clone. If you also want to take the repo off GitHub: <code>gh repo delete mind-palace --yes</code> (irreversible, deletes the canonical copy).</p>
+
+      <div class="heads-up">
+        <p><strong>Uninstalling Node is rare and risky.</strong> If you have any other Node-dependent tooling (VS Code extensions, Cursor, Electron apps, project-specific tooling) — keep Node installed and only <code>npm uninstall -g @anthropic-ai/claude-code</code> to remove the Claude Code package alone. Removing Node yanks the rug out from under everything else that uses it.</p>
+        <p>Same caution applies to Git, gh, and gitleaks — usually you only want to roll back <code>~/.claude</code> itself, not the entire toolchain.</p>
+      </div>
+
+      <h3>Uninstall the tools (rare — most rollbacks stop at restoring <code>.claude</code>)</h3>
+      <pre class="powershell"><code># Safer partial: keep Node, just remove Claude Code
+npm uninstall -g @anthropic-ai/claude-code
+
+# Nuclear: take everything out (read the heads-up above first)
+winget uninstall --id Git.Git
+winget uninstall --id GitHub.cli
+winget uninstall --id zricethezav.gitleaks
+winget uninstall --id OpenJS.NodeJS.LTS</code></pre>
+
+      <p>Done. From this point you'd start the guide over from Phase 1.</p>
+
+      <div class="heads-up">
+        <p><strong>If the Mac is also broken</strong> — the canonical recovery path is <em>not</em> rolling back Windows. It's rebuilding from the GitHub repo, which holds the authoritative copy. The Mac and Windows are mirrors; GitHub is the source of truth. So even if both local copies are toast, <code>gh repo clone claude-config "$HOME\.claude"</code> restores everything except machine-specific credentials.</p>
+      </div>
+
+      <p style="margin-top:22px"><a class="page-link" href="#before"><em>Back to the start</em><span class="arrow">→</span></a></p>
+    </section>
+
+    <!-- ───────── COLOPHON ───────── -->
+    <div class="colophon">
+      <em>Migration playbook</em> · guide 09 · windows-side mirror
+      <span class="dot">·</span>
+      written by <em>Aokbab 📐</em>, QA'd by <em>Rin 🎨</em>
+      <span class="dot">·</span>
+      tracked at <code>~/.claude/docs/migration-2026-04/</code>
+      <br>
+      <em>Set in</em> Cormorant Garamond italic · Inter · Noto Serif Thai · JetBrains Mono
+      <span class="dot">·</span>
+      <em>palette</em> thailight (cream + teak + saffron + Thai navy + accent red)
+    </div>
+
+  </main>
+
+</div>
+</body>
+</html>

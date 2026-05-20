@@ -1325,14 +1325,28 @@ watinwanich-team.md</code></pre>
       </div>
 
       <p class="lede">
-        On the Mac, projects live under <code>~/Code/{Witzenschaftler,YZ,GC-Hub}</code> and each category folder has its own <code>CLAUDE.md</code> that flips the main-session default team. The Windows side mirrors this exactly under <code>C:\Code\</code>.
+        On the Mac, projects live under <code>~/Code/{Witzenschaftler,YZ,GC-Hub}</code> and each category folder has its own <code>CLAUDE.md</code> that flips the main-session default team. The Windows side mirrors this exactly — by default under <code>C:\Code\</code>, but easy to redirect to another drive if C: is tight on space.
       </p>
 
+      <div class="heads-up">
+        <p><strong>Want projects on a different drive (e.g. E:\Code)?</strong> Set <code>CLAUDE_CODE_ROOT</code> <em>before</em> running step 5.1, then substitute <code>E:\Code</code> for <code>C:\Code</code> in every command in this phase:</p>
+        <p style="margin-top:8px"><code>[Environment]::SetEnvironmentVariable('CLAUDE_CODE_ROOT', 'E:\Code', 'User')</code></p>
+        <p>Open a fresh PowerShell so the env var loads, then continue. The <code>New-Project</code> function (phase 6) and the <code>auto-pull-all.ps1</code> task (phase 7) both honor this env var — projects you create AND projects auto-pull syncs all land on E:. Zero impact on sync; GitHub doesn't care where your repos live locally.</p>
+      </div>
+
       <h3><span class="num">5.1</span> Create the three category folders</h3>
-      <pre class="powershell"><code>New-Item -ItemType Directory -Path 'C:\Code\Witzenschaftler' -Force | Out-Null
+      <p>Substitute <code>$env:CLAUDE_CODE_ROOT</code> for <code>C:\Code</code> below if you set the env var above.</p>
+      <pre class="powershell"><code># Default — projects on C:
+New-Item -ItemType Directory -Path 'C:\Code\Witzenschaftler' -Force | Out-Null
 New-Item -ItemType Directory -Path 'C:\Code\YZ' -Force | Out-Null
 New-Item -ItemType Directory -Path 'C:\Code\GC-Hub' -Force | Out-Null
-Get-ChildItem 'C:\Code'</code></pre>
+Get-ChildItem 'C:\Code'
+
+# Or, if you set CLAUDE_CODE_ROOT=E:\Code:
+# New-Item -ItemType Directory -Path "$env:CLAUDE_CODE_ROOT\Witzenschaftler" -Force | Out-Null
+# New-Item -ItemType Directory -Path "$env:CLAUDE_CODE_ROOT\YZ" -Force | Out-Null
+# New-Item -ItemType Directory -Path "$env:CLAUDE_CODE_ROOT\GC-Hub" -Force | Out-Null
+# Get-ChildItem $env:CLAUDE_CODE_ROOT</code></pre>
 
       <pre class="expected"><code>    Directory: C:\Code
 
@@ -1676,13 +1690,27 @@ gh repo view mind-palace --web</code></pre>
       <p>Turn on push protection: Settings → Code security → <strong>Push protection</strong> → Enable. Same belt-and-suspenders setup as the config repo.</p>
 
       <h3><span class="num">8.4</span> <em>Windows</em> — clone Mind-Palace into the matching path</h3>
-      <p>Back on the PC. The vault path on Windows mirrors Mac: <code>%USERPROFILE%\Obsidian\Mind-Palace\</code>.</p>
+      <p>Back on the PC. By default the vault path on Windows mirrors Mac: <code>%USERPROFILE%\Obsidian\Mind-Palace\</code>. If you want it on a different drive (e.g. <code>E:\Obsidian\Mind-Palace</code>), pick the path here and use the same path when you set <code>OBSIDIAN_VAULT_PATH</code> in step 8.5.</p>
 
-      <pre class="powershell"><code>New-Item -ItemType Directory -Path "$HOME\Obsidian" -Force | Out-Null
+      <pre class="powershell"><code># Default — vault on C:
+New-Item -ItemType Directory -Path "$HOME\Obsidian" -Force | Out-Null
 gh repo clone mind-palace "$HOME\Obsidian\Mind-Palace"
 cd "$HOME\Obsidian\Mind-Palace"
 git config --local core.hooksPath ..\..\.claude\git-hooks
-git status</code></pre>
+git status
+
+# Or — vault on E: (relative hooksPath needs more `../`s to reach
+# $HOME\.claude\git-hooks; using an absolute path is simpler):
+# New-Item -ItemType Directory -Path 'E:\Obsidian' -Force | Out-Null
+# gh repo clone mind-palace 'E:\Obsidian\Mind-Palace'
+# cd 'E:\Obsidian\Mind-Palace'
+# git config --local core.hooksPath "$HOME\.claude\git-hooks"
+# git status</code></pre>
+
+      <div class="postit">
+        <span class="postit-label">cross-drive hooksPath</span>
+        <div class="postit-body">when the vault is on E: and <code>~/.claude</code> is on C:, the relative <code>../../.claude/git-hooks</code> trick from the Mac side <em>doesn't reach</em> — different drive root. Use the absolute path instead: <code>git config --local core.hooksPath "$HOME\.claude\git-hooks"</code>. Same gitleaks behavior, just an explicit reference.</div>
+      </div>
 
       <pre class="expected"><code>On branch main
 Your branch is up to date with 'origin/main'.
@@ -1697,13 +1725,18 @@ nothing to commit, working tree clean</code></pre>
       <h3><span class="num">8.5</span> Set <code>OBSIDIAN_VAULT_PATH</code> on each machine</h3>
       <p>The <code>obsidian-cli</code> skill (v1.4.0+) honors this env var as the canonical "where is the vault" signal. It's not a CLI-targeting mechanism — the official Obsidian CLI's positional multi-vault syntax is known-flaky, so the skill instead uses Obsidian's "most recently active vault" default. The env var is for filesystem-level scripts (rsync, grep, Python tooling) that need a portable vault path on either OS. Mirrors the <code>CLAUDE_CODE_ROOT</code> pattern from phase 6.</p>
 
-      <p><strong>On Windows</strong> — set the user-scoped env var once:</p>
-      <pre class="powershell"><code>[Environment]::SetEnvironmentVariable('OBSIDIAN_VAULT_PATH', "$HOME\Obsidian\Mind-Palace", 'User')
+      <p><strong>On Windows</strong> — set the user-scoped env var once, matching whichever path you chose in 8.4:</p>
+      <pre class="powershell"><code># If you cloned into $HOME\Obsidian\Mind-Palace (default):
+[Environment]::SetEnvironmentVariable('OBSIDIAN_VAULT_PATH', "$HOME\Obsidian\Mind-Palace", 'User')
+
+# Or if you cloned into E:\Obsidian\Mind-Palace:
+# [Environment]::SetEnvironmentVariable('OBSIDIAN_VAULT_PATH', 'E:\Obsidian\Mind-Palace', 'User')
 
 # Verify in a fresh PowerShell window
 $env:OBSIDIAN_VAULT_PATH</code></pre>
 
-      <pre class="expected"><code>C:\Users\jennyheine\Obsidian\Mind-Palace</code></pre>
+      <pre class="expected"><code>C:\Users\jennyheine\Obsidian\Mind-Palace
+# or E:\Obsidian\Mind-Palace if you put it on E:</code></pre>
 
       <p><strong>On Mac</strong> — add to <code>~/.zshrc</code>:</p>
       <pre class="bash"><code>echo 'export OBSIDIAN_VAULT_PATH="$HOME/Obsidian/Mind-Palace"' &gt;&gt; ~/.zshrc
